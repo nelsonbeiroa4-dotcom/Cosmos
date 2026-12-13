@@ -20,13 +20,13 @@ end
 Window = Cosmos:CreateWindow({
     Title = "COSMOS",
     Subtitle = "FLING THINGS AND PEOPLE",
-    Size = UDim2.fromOffset(760, 620),
+    Size = UDim2.fromOffset(740, 620),
     ToggleKey = Enum.KeyCode.RightControl,
 
     HeaderActions = {
         {
             Name = "Fling Things and People",
-            Icon = "◈",
+            Image = "rbxthumb://type=GameIcon&id=" .. tostring(game.PlaceId) .. "&w=100&h=100",
             Width = 174,
             Callback = function()
                 Window:SelectTab("Dashboard")
