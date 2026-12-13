@@ -24,6 +24,7 @@ function Navigation.new(window, context, parent)
         ScrollBarThickness = 2,
         ScrollBarImageColor3 = context.Theme:Get("Accent"),
         AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        ZIndex = 9,
         CanvasSize = UDim2.new(0, 0, 0, 0),
     }, parent)
 
