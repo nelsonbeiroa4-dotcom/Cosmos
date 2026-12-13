@@ -37,7 +37,7 @@ function Navigation:_Group(name)
     if self.Groups[normalized] then return self.Groups[normalized] end
 
     self.Counter = self.Counter + 1
-    local group = Util.Label(self.List, normalized, 9, self.Context.Theme:Get("Muted"),
+    local group = Util.Label(self.List, normalized, 10, self.Context.Theme:Get("Muted"),
         self.Context.Theme.Typography.Heading, {
             Size = UDim2.new(1, -8, 0, 20),
             Position = UDim2.fromOffset(4, 0),
@@ -83,12 +83,12 @@ function Navigation:Add(name, iconName, groupName, callback, page)
 
     Util.Corner(bar, 2)
 
-    local icon = self.Context.Icon:Create(button, item.Icon, 16, self.Context.Theme:Get("Muted"), {
+    local icon = self.Context.Icon:Create(button, item.Icon, 17, self.Context.Theme:Get("Muted"), {
         Position = UDim2.fromOffset(12, 10),
         ZIndex = 4,
     })
 
-    local text = Util.Label(button, item.Name, 11, self.Context.Theme:Get("Muted"),
+    local text = Util.Label(button, item.Name, 12, self.Context.Theme:Get("Muted"),
         self.Context.Theme.Typography.Medium, {
             Position = UDim2.fromOffset(39, 0),
             Size = UDim2.new(1, -48, 1, 0),
