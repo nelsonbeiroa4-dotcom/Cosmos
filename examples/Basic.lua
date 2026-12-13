@@ -2,7 +2,7 @@
 -- Potassium-first example. Dashboard opens by default.
 
 local Cosmos = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/dist/Cosmos.lua?v=0.4.1"
+    "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/dist/Cosmos.lua?v=0.5.0"
 ))()
 
 local Window
@@ -19,14 +19,14 @@ Window = Cosmos:CreateWindow({
     Subtitle = "ROBLOX UI LIBRARY",
     Size = UDim2.fromOffset(740, 620),
     ToggleKey = Enum.KeyCode.RightControl,
-    Blur = 7,
-    Transparency = 0.22,
+    Blur = 12,
+    Transparency = 0.10,
 
     HeaderActions = {
         {
             Name = "Fling Things and People",
             Icon = "gamepad-2",
-            Width = 176,
+            Width = 184,
             Callback = function(window)
                 window:SelectTab("Dashboard")
             end,
@@ -34,7 +34,7 @@ Window = Cosmos:CreateWindow({
         {
             Name = "244 games",
             Icon = "layout-grid",
-            Width = 104,
+            Width = 108,
             Callback = function(window)
                 window:SelectTab("Supported Games")
             end,
