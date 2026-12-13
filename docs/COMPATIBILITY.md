@@ -1,52 +1,42 @@
-# Compatibility notes — 0.3.0
+# Potassium / UNC compatibility — Cosmos 0.4.1
 
-## Potassium-first approach
+## Loader
 
-Potassium's official documentation describes its environment as following UNC. It documents:
+Always use the dist entry point:
 
-- gethui() — returns a hidden GUI container. Cosmos tries it first when parenting the ScreenGui.
-- getgenv() — returns the environment shared by Potassium-created threads. Cosmos uses it for a namespaced active-window registry so re-executing the library does not stack duplicate windows.
-- identifyexecutor() — optional executor identification when the function is available. It is not required for rendering.
+~~~lua
+local Cosmos = loadstring(game:HttpGet(
+    "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/dist/Cosmos.lua?v=0.4.1"
+))()
+~~~
 
-The visible UI uses Roblox Instance objects, TweenService, UserInputService and standard GUI events. Drawing, hooks, getconnections() and filesystem APIs are deliberately not required for buttons, input boxes or scrolling controls.
+Do not execute src/Cosmos.lua directly with loadstring. That file is a module and contains internal project imports. The dist loader downloads source modules lazily and rewrites each import to __cosmosRequire before compiling it. This prevents Roblox native require(ModuleScript) from receiving a string.
 
-## Parent fallback order
+## Runtime integration
 
-1. gethui() (or its get_hidden_gui alias).
-2. CoreGui.
-3. The local player's PlayerGui.
-
-Each executor-specific lookup is protected. If all GUI parents fail, Cosmos raises an error rather than silently pretending the window was created.
-
-## Test status
-
-| Target | Status |
+| API | Use |
 |---|---|
-| Potassium | Primary target. UNC integration is implemented; still requires a live Potassium run to confirm rendering and input behaviour. |
-| Other UNC executors | Designed to fall back to their available GUI parent; not individually tested. |
-| Standard Roblox LocalScript | Uses Roblox UI APIs, but CoreGui access restrictions may differ from executor context. |
+| gethui() | Preferred ScreenGui parent. |
+| get_hidden_gui() | Alternative hidden GUI parent. |
+| getgenv() | Shared registry for replacing duplicate windows. |
+| identifyexecutor() | Executor name and version diagnostics. |
+| UNC file APIs | Optional configuration persistence. |
+| getcustomasset() | Optional local asset loading. |
+| request() | Optional transport for cached assets. |
 
-Do not label any executor as fully verified until its runtime smoke test and manual input checklist pass.
+The default glass is made from regular Roblox GUI layers and Lighting.BlurEffect. The Drawing Shader path is experimental and disabled by default.
 
-## Manual test checklist in Potassium
+## Validation checklist
 
-1. Run examples/SmokeTest.lua in a live Potassium client.
-2. Confirm Window:GetEnvironment().IsPotassium is true and HasGetHui is true.
-3. Confirm the Dashboard appears above the game UI and is not clipped by the Roblox pause menu. The built-in Dashboard is the default selected page; do not call Main:Select() in the example if you want to compare the Nely-style home screen.
-4. Drag the top bar; confirm header pills still receive clicks.
-5. Switch between Dashboard, Supported Games, Settings and a custom tab.
-6. Verify avatar thumbnail, current game card, header actions and community cards.
-7. Test toggle, slider drag, dropdown selection, text input and keybind capture.
-8. Change the Settings toggle key and confirm the new key hides/shows Cosmos.
-9. Re-run the loader with the same Title/Id and confirm the previous window is replaced, not duplicated.
-10. Call Window:Destroy() and confirm the GUI and tracked input connections are removed.
+1. Run examples/SmokeTest.lua inside Potassium.
+2. Confirm Cosmos.Version equals 0.4.1.
+3. Check Window:GetEnvironment().ParentMode and the gethui diagnostic.
+4. Verify Dashboard, Supported Games and Settings render.
+5. Test top-bar dragging, shortcut buttons, sidebar navigation and toggle hotkey.
+6. Test toggles, slider drag, dropdowns, inputs, textarea, key capture and color picker.
+7. Open the command palette with its registered hotkey.
+8. Test blur, transparency, notifications and dialogs.
+9. Re-run the loader with the same Id and verify the previous window is replaced.
+10. Call Window:Destroy() and confirm the GUI disappears.
 
-The smoke test checks construction, core methods and callback setters. It cannot replace this visual and input test inside Potassium.
-
-## Known loader requirements
-
-The example loader uses game:HttpGet and loadstring. These are loader/runtime capabilities rather than dependencies of the window renderer itself. Cosmos' GUI code does not perform its own remote requests.
-
-## Compatibility policy
-
-Keep Potassium-only integrations isolated and optional where possible. Do not add a UNC function merely because it exists; use it only when it solves a real GUI or runtime compatibility problem.
+The smoke test checks construction and callback wiring. It does not replace live visual and input testing in the executor.
