@@ -367,9 +367,9 @@ local function buildCommunity(window, parent, entries)
             end
         end
 
-        window.Context.Icon:Create(card, item.Icon or "users", 22,
+        window.Context.Icon:Create(card, item.Icon or "users", 26,
             Color3.new(1, 1, 1), {
-                Position = UDim2.fromOffset(15, 13),
+                Position = UDim2.fromOffset(14, 11),
                 ZIndex = 14,
             })
 
@@ -402,10 +402,15 @@ local function buildCommunity(window, parent, entries)
         Util.Corner(action, 15)
         Util.Label(action, item.ButtonText or "OPEN", 9,
             Color3.new(1, 1, 1), window.Context.Theme.Typography.Heading, {
-                Size = UDim2.fromScale(1, 1),
+                Size = UDim2.new(1, -18, 1, 0),
                 TextXAlignment = Enum.TextXAlignment.Center,
                 ZIndex = 16,
             })
+        window.Context.Icon:Create(action, "arrow-right", 11, Color3.new(1, 1, 1), {
+            Position = UDim2.new(1, -17, 0, 9),
+            ZIndex = 17,
+            Stroke = 1.4,
+        })
 
         action.MouseEnter:Connect(function()
             window.Context.Motion:Create(action, {BackgroundTransparency = 0.72}, 0.1)
@@ -486,7 +491,7 @@ function Dashboard.Build(window)
                 Callback = window.Config.DiscordCallback,
             },
             {
-                Icon = "link",
+                Icon = "book-open",
                 Title = "ScriptBlox",
                 Description = "Follow releases and discover community scripts.",
                 ButtonText = "OPEN PROFILE",
