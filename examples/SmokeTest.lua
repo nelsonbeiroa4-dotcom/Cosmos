@@ -34,19 +34,25 @@ assert(type(section.CreateDropdown) == "function", "CreateDropdown missing")
 assert(type(section.CreateInput) == "function", "CreateInput missing")
 assert(type(section.CreateKeybind) == "function", "CreateKeybind missing")
 
-local toggle = section:CreateToggle({Name = "Toggle test", Default = false})
-local slider = section:CreateSlider({Name = "Slider test", Min = 0, Max = 10, Default = 5})
-local dropdown = section:CreateDropdown({Name = "Dropdown test", Options = {"A", "B"}, Default = "A"})
-local input = section:CreateInput({Name = "Input test", Default = "ok"})
+local callbackCount = 0
+local function markCallback()
+    callbackCount = callbackCount + 1
+end
+
+local toggle = section:CreateToggle({Name = "Toggle test", Default = false, Callback = markCallback})
+local slider = section:CreateSlider({Name = "Slider test", Min = 0, Max = 10, Default = 5, Callback = markCallback})
+local dropdown = section:CreateDropdown({Name = "Dropdown test", Options = {"A", "B"}, Default = "A", Callback = markCallback})
+local input = section:CreateInput({Name = "Input test", Default = "ok", Callback = markCallback})
 assert(type(toggle.SetValue) == "function", "Toggle SetValue missing")
 assert(type(slider.SetValue) == "function", "Slider SetValue missing")
 assert(type(dropdown.SetValue) == "function", "Dropdown SetValue missing")
 assert(type(input.SetValue) == "function", "Input SetValue missing")
 
-toggle:SetValue(true, true)
-slider:SetValue(7, true)
-dropdown:SetValue("B", true)
-input:SetValue("tested", true)
+toggle:SetValue(true)
+slider:SetValue(7)
+dropdown:SetValue("B")
+input:SetValue("tested")
+assert(callbackCount == 4, "Expected four callbacks, got " .. tostring(callbackCount))
 
 window:Notify({Title = "Smoke test", Content = "Core controls created."})
 window:Destroy()
