@@ -1,6 +1,6 @@
 --[[
     COSMOS UI Library
-    Version: 0.1.0
+    Version: 0.2.0
     Lightweight Roblox/Luau UI framework.
     Uses standard Roblox UI/Input APIs; gethui() is an optional parent fallback only.
 ]]
@@ -396,7 +396,7 @@ function WindowMethods:_Build()
         BorderSizePixel = 0,
     }, footer)
     addCorner(dot, 5)
-    label(footer, "READY", 10, C.success, Enum.Font.GothamBold, {
+    label(footer, Cosmos.Environment.IsPotassium and "POTASSIUM READY" or "READY", 9, C.success, Enum.Font.GothamBold, {
         Position = UDim2.fromOffset(27, 7),
         Size = UDim2.new(1, -36, 0, 13),
     })
@@ -611,7 +611,7 @@ function WindowMethods:CreateTab(configuration, icon)
         SelectedBar = selectedBar,
         Page = page,
         Scroll = scroll,
-        Layout = config.FreeLayout and nil or layout,
+        Layout = not config.FreeLayout and layout or nil,
         Group = group,
         Sections = {},
         CurrentSection = nil,
@@ -1600,7 +1600,9 @@ function Cosmos:CreateWindow(configuration)
     local sharedKey = tostring(config.Id or config.Title or "Cosmos")
 
     if sharedEnvironment then
-        sharedEnvironment.__COSMOS_WINDOWS = sharedEnvironment.__COSMOS_WINDOWS or {}
+        if type(sharedEnvironment.__COSMOS_WINDOWS) ~= "table" then
+            sharedEnvironment.__COSMOS_WINDOWS = {}
+        end
         sharedWindows = sharedEnvironment.__COSMOS_WINDOWS
 
         local previous = sharedWindows[sharedKey]
