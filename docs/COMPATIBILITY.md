@@ -1,4 +1,4 @@
-# Compatibility notes — 0.2.0
+# Compatibility notes — 0.3.0
 
 ## Potassium-first approach
 
@@ -32,7 +32,7 @@ Do not label any executor as fully verified until its runtime smoke test and man
 
 1. Run examples/SmokeTest.lua in a live Potassium client.
 2. Confirm Window:GetEnvironment().IsPotassium is true and HasGetHui is true.
-3. Confirm the Dashboard appears above the game UI and is not clipped by the Roblox pause menu.
+3. Confirm the Dashboard appears above the game UI and is not clipped by the Roblox pause menu. The built-in Dashboard is the default selected page; do not call Main:Select() in the example if you want to compare the Nely-style home screen.
 4. Drag the top bar; confirm header pills still receive clicks.
 5. Switch between Dashboard, Supported Games, Settings and a custom tab.
 6. Verify avatar thumbnail, current game card, header actions and community cards.
