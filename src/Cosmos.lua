@@ -396,7 +396,7 @@ function WindowMethods:_Build()
         BorderSizePixel = 0,
     }, footer)
     addCorner(dot, 5)
-    label(footer, Cosmos.Environment.IsPotassium and "POTASSIUM READY" or "READY", 9, C.success, Enum.Font.GothamBold, {
+    label(footer, Cosmos.Environment.IsPotassium and "POTASSIUM" or "READY", 9, C.success, Enum.Font.GothamBold, {
         Position = UDim2.fromOffset(27, 7),
         Size = UDim2.new(1, -36, 0, 13),
     })
@@ -727,21 +727,16 @@ function WindowMethods:_BuildDashboard()
     addCorner(iconHolder, 12)
     addGradient(iconHolder, Color3.fromRGB(39, 54, 93), Color3.fromRGB(47, 31, 74), 40)
 
-    if dashboardConfig.GameIcon then
-        make("ImageLabel", {
-            Size = UDim2.fromScale(1, 1),
-            BackgroundTransparency = 1,
-            Image = tostring(dashboardConfig.GameIcon),
-            ScaleType = Enum.ScaleType.Crop,
-            ZIndex = 4,
-        }, iconHolder)
-    else
-        label(iconHolder, "✦", 34, C.accent2, Enum.Font.GothamBold, {
-            Size = UDim2.fromScale(1, 1),
-            TextXAlignment = Enum.TextXAlignment.Center,
-            ZIndex = 4,
-        })
-    end
+    local gameIcon = dashboardConfig.GameIcon
+        or ("rbxthumb://type=GameIcon&id=" .. tostring(game.PlaceId) .. "&w=150&h=150")
+
+    make("ImageLabel", {
+        Size = UDim2.fromScale(1, 1),
+        BackgroundTransparency = 1,
+        Image = tostring(gameIcon),
+        ScaleType = Enum.ScaleType.Crop,
+        ZIndex = 4,
+    }, iconHolder)
 
     label(gameCard, dashboardConfig.GameName or "Current experience", 17, C.text, Enum.Font.GothamBold, {
         Position = UDim2.fromOffset(128, 27),
