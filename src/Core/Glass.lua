@@ -61,8 +61,15 @@ function Glass:Panel(parent, configuration)
     local zIndex = config.ZIndex or 1
     local shadow = nil
 
-    if config.Shadow ~= false then
+    -- Sibling shadows inside a UIListLayout would become extra layout rows.
+    -- Only create a sibling shadow when a caller explicitly requests it.
+    if config.Shadow == true and config.StandaloneShadow == true then
         shadow = self:Shadow(parent, config.Size or UDim2.new(1, 0, 0, 100), radius, config.ShadowTransparency)
+        shadow.Position = config.Position or UDim2.new()
+        shadow.Size = config.Size or UDim2.new(1, 0, 0, 100)
+        shadow.AnchorPoint = config.AnchorPoint or Vector2.zero
+        shadow.LayoutOrder = config.LayoutOrder or 1
+        shadow.ZIndex = math.max(0, zIndex - 1)
     end
 
     local panel = self:Frame(parent, config.Name or "GlassPanel", {
@@ -105,6 +112,9 @@ function Glass:Panel(parent, configuration)
     }, panel)
     Util.Corner(shine, radius)
 
+    panel:SetAttribute("CosmosGlass", true)
+    panel:SetAttribute("CosmosBaseTransparency", transparency)
+    panel:SetAttribute("CosmosGlassRadius", radius)
     if shadow then shadow.ZIndex = math.max(0, zIndex - 1) end
     self:_Remember(panel)
 
