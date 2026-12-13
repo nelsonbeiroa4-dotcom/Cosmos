@@ -44,7 +44,7 @@ Tab:CreateSection("PLAYER") creates a control group.
 
 Controls can be added to the tab directly; Cosmos creates a GENERAL section automatically when needed. A section object can also be used directly.
 
-Tab:Select() selects that tab.
+Tab:Select() selects that tab. Cosmos opens its built-in Dashboard by default, so call Main:Select() after creating your own tab when you want that page to be shown first.
 
 ## Controls
 
