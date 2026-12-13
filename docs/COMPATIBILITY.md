@@ -1,4 +1,4 @@
-# Potassium / UNC compatibility — Cosmos 0.4.1
+# Potassium / UNC compatibility — Cosmos 0.5.0
 
 ## Loader
 
@@ -6,7 +6,7 @@ Always use the dist entry point:
 
 ~~~lua
 local Cosmos = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/dist/Cosmos.lua?v=0.4.1"
+    "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/dist/Cosmos.lua?v=0.5.0"
 ))()
 ~~~
 
@@ -29,7 +29,7 @@ The default glass is made from regular Roblox GUI layers and Lighting.BlurEffect
 ## Validation checklist
 
 1. Run examples/SmokeTest.lua inside Potassium.
-2. Confirm Cosmos.Version equals 0.4.1.
+2. Confirm Cosmos.Version equals 0.5.0.
 3. Check Window:GetEnvironment().ParentMode and the gethui diagnostic.
 4. Verify Dashboard, Supported Games and Settings render.
 5. Test top-bar dragging, shortcut buttons, sidebar navigation and toggle hotkey.
