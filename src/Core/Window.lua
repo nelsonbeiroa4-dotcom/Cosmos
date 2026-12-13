@@ -34,7 +34,7 @@ function Window.new(configuration, library)
     self.HeaderActions = {}
     self.State = {}
     self.Events = {}
-    self.GlassTransparency = self.Config.Transparency or 0.24
+    self.GlassTransparency = self.Config.Transparency or 0.10
 
     local Signal = require("Core.Signal")
     self.Events.ControlChanged = Signal.new()
@@ -84,8 +84,8 @@ function Window:_Build()
     local size = self.Config.Size
 
     if not size then
-        local width = Util.Clamp(viewport.X * 0.64, 680, 780)
-        local height = Util.Clamp(viewport.Y * 0.70, 560, 650)
+        local width = Util.Clamp(viewport.X * 0.62, 700, 760)
+        local height = Util.Clamp(viewport.Y * 0.68, 590, 640)
         size = UDim2.fromOffset(width, height)
     end
 
@@ -124,21 +124,21 @@ function Window:_Build()
     self.Root.ClipsDescendants = true
     self.Root.Active = true
 
-    self.Context.Blur:Set(self.Config.Blur or 7, self.Config.BlurEnabled ~= false)
+    self.Context.Blur:Set(self.Config.Blur or 12, self.Config.BlurEnabled ~= false)
 
     self.Topbar = Util.Create("Frame", {
         Name = "Topbar",
         Position = UDim2.fromOffset(0, 0),
         Size = UDim2.new(1, 0, 0, self.Context.Theme.Metrics.HeaderHeight),
         BackgroundColor3 = Color3.fromRGB(9, 13, 21),
-        BackgroundTransparency = 0.18,
+        BackgroundTransparency = 0.04,
         BorderSizePixel = 0,
         Active = true,
         ZIndex = 10,
     }, self.Root)
 
     self.Topbar:SetAttribute("CosmosGlass", true)
-    self.Topbar:SetAttribute("CosmosBaseTransparency", 0.18)
+    self.Topbar:SetAttribute("CosmosBaseTransparency", 0.04)
 
     Util.Gradient(
         self.Topbar,
@@ -231,16 +231,16 @@ end
 function Window:_BuildBrand()
     local brand = Util.Create("Frame", {
         Name = "Brand",
-        Position = UDim2.fromOffset(15, 10),
-        Size = UDim2.fromOffset(174, 42),
+        Position = UDim2.fromOffset(15, 9),
+        Size = UDim2.fromOffset(174, 43),
         BackgroundTransparency = 1,
         ZIndex = 12,
     }, self.Topbar)
 
     local mark = Util.Create("Frame", {
         Position = UDim2.fromOffset(0, 1),
-        Size = UDim2.fromOffset(38, 38),
-        BackgroundColor3 = self.Context.Theme:Get("Accent"),
+        Size = UDim2.fromOffset(39, 39),
+        BackgroundColor3 = self.Context.Theme:Get("AccentDark"),
         BackgroundTransparency = 0,
         BorderSizePixel = 0,
         ZIndex = 13,
@@ -248,24 +248,25 @@ function Window:_BuildBrand()
 
     Util.Corner(mark, 12)
     Util.Gradient(mark, self.Context.Theme:Get("Accent"), self.Context.Theme:Get("Accent2"), 35)
+    Util.Stroke(mark, Color3.fromRGB(193, 199, 255), 0.72, 1)
 
-    self.Context.Icon:Create(mark, "sparkles", 21, Color3.new(1, 1, 1), {
-        Position = UDim2.fromOffset(8.5, 8.5),
+    self.Context.Icon:Create(mark, "orbit", 23, Color3.new(1, 1, 1), {
+        Position = UDim2.fromOffset(8, 8),
         ZIndex = 14,
-        Stroke = 1.65,
+        Stroke = 1.55,
     })
 
-    self.TitleLabel = Util.Label(brand, self.Config.Title or "COSMOS", 16,
+    self.TitleLabel = Util.Label(brand, self.Config.Title or "COSMOS", 17,
         self.Context.Theme:Get("Text"), self.Context.Theme.Typography.Brand, {
-            Position = UDim2.fromOffset(48, 1),
-            Size = UDim2.fromOffset(124, 20),
+            Position = UDim2.fromOffset(49, 1),
+            Size = UDim2.fromOffset(124, 21),
             ZIndex = 14,
             TextTruncate = Enum.TextTruncate.AtEnd,
         })
 
     self.SubtitleLabel = Util.Label(brand, self.Config.Subtitle or "ROBLOX UI LIBRARY", 8,
         self.Context.Theme:Get("Muted"), self.Context.Theme.Typography.Heading, {
-            Position = UDim2.fromOffset(49, 22),
+            Position = UDim2.fromOffset(50, 23),
             Size = UDim2.fromOffset(123, 12),
             ZIndex = 14,
             TextTruncate = Enum.TextTruncate.AtEnd,
@@ -274,6 +275,7 @@ function Window:_BuildBrand()
     self.Brand = brand
 end
 
+function Window:_BuildHeaderActions()
 function Window:_BuildHeaderActions()
     local holder = Util.Create("Frame", {
         Name = "HeaderActions",
@@ -299,7 +301,7 @@ function Window:_BuildHeaderActions()
             {
                 Name = self.Config.GameName or "Current experience",
                 Icon = "gamepad-2",
-                Width = 152,
+                Width = 184,
                 Callback = function()
                     self:SelectTab("Dashboard")
                 end,
@@ -307,7 +309,7 @@ function Window:_BuildHeaderActions()
             {
                 Name = tostring(self.Config.GameCount or 244) .. " games",
                 Icon = "layout-grid",
-                Width = 98,
+                Width = 108,
                 Callback = function()
                     self:SelectTab("Supported Games")
                 end,
@@ -315,7 +317,7 @@ function Window:_BuildHeaderActions()
             {
                 Name = "Discord",
                 Icon = "discord",
-                Width = 86,
+                Width = 96,
                 Accent = true,
                 Callback = function()
                     if self.Config.DiscordCallback then
@@ -345,11 +347,11 @@ function Window:AddHeaderAction(configuration, order)
     local width = config.Width or math.max(80, 46 + #title * 6.1)
 
     local action = Util.Button(self.HeaderActionHolder, "", {
-        Size = UDim2.fromOffset(width, 31),
+        Size = UDim2.fromOffset(width, 32),
         BackgroundColor3 = config.Accent
             and self.Context.Theme:Get("Discord")
             or self.Context.Theme:Get("Surface2"),
-        BackgroundTransparency = config.Accent and 0 or 0.1,
+        BackgroundTransparency = config.Accent and 0 or 0.06,
         Text = "",
         LayoutOrder = order or #self.HeaderActions + 1,
         ZIndex = 13,
@@ -359,16 +361,16 @@ function Window:AddHeaderAction(configuration, order)
     local border = Util.Stroke(
         action,
         config.Accent and self.Context.Theme:Get("Accent2") or self.Context.Theme:Get("Border"),
-        config.Accent and 0.55 or 0.72
+        config.Accent and 0.48 or 0.68
     )
 
-    local icon = self.Context.Icon:Create(action, iconName ~= "" and iconName or "circle", 13,
+    local icon = self.Context.Icon:Create(action, iconName ~= "" and iconName or "circle", 14,
         config.Accent and Color3.new(1, 1, 1) or self.Context.Theme:Get("Muted"), {
             Position = UDim2.fromOffset(10, 9),
             ZIndex = 15,
         })
 
-    local text = Util.Label(action, title, 9,
+    local text = Util.Label(action, title, 10,
         config.Accent and Color3.new(1, 1, 1) or self.Context.Theme:Get("Text"),
         self.Context.Theme.Typography.Medium, {
             Position = UDim2.fromOffset(31, 0),
@@ -462,13 +464,13 @@ function Window:_BuildSidebar()
         Position = UDim2.fromOffset(0, self.Context.Theme.Metrics.HeaderHeight),
         Size = UDim2.new(0, width, 1, -self.Context.Theme.Metrics.HeaderHeight),
         BackgroundColor3 = self.Context.Theme:Get("Sidebar"),
-        BackgroundTransparency = 0.18,
+        BackgroundTransparency = 0.04,
         BorderSizePixel = 0,
         ZIndex = 8,
     }, self.Root)
 
     self.Sidebar:SetAttribute("CosmosGlass", true)
-    self.Sidebar:SetAttribute("CosmosBaseTransparency", 0.18)
+    self.Sidebar:SetAttribute("CosmosBaseTransparency", 0.04)
     Util.Stroke(self.Sidebar, self.Context.Theme:Get("Border"), 0.88)
 
     Util.Label(self.Sidebar, "SELECT TAB", 9,
@@ -486,39 +488,61 @@ function Window:_BuildContent()
         Name = "Content",
         Position = UDim2.fromOffset(self.SidebarWidth, self.Context.Theme.Metrics.HeaderHeight),
         Size = UDim2.new(1, -self.SidebarWidth, 1, -self.Context.Theme.Metrics.HeaderHeight),
-        BackgroundColor3 = self.Context.Theme:Get("BackgroundSoft"),
-        BackgroundTransparency = 0.34,
+        BackgroundColor3 = Color3.fromRGB(17, 15, 25),
+        BackgroundTransparency = 0.13,
         BorderSizePixel = 0,
         ClipsDescendants = true,
         ZIndex = 7,
     }, self.Root)
 
     self.Content:SetAttribute("CosmosGlass", true)
-    self.Content:SetAttribute("CosmosBaseTransparency", 0.34)
+    self.Content:SetAttribute("CosmosBaseTransparency", 0.13)
 
     Util.Gradient(
         self.Content,
-        Color3.fromRGB(39, 31, 58),
-        self.Context.Theme:Get("BackgroundSoft"),
-        28,
+        Color3.fromRGB(48, 37, 64),
+        Color3.fromRGB(12, 13, 22),
+        24,
         NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 0.62),
-            NumberSequenceKeypoint.new(1, 0.9),
+            NumberSequenceKeypoint.new(0, 0.18),
+            NumberSequenceKeypoint.new(0.55, 0.44),
+            NumberSequenceKeypoint.new(1, 0.68),
         })
     )
 
     local glow = Util.Create("Frame", {
         Name = "AmbientGlow",
         AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, 120, 0, -150),
-        Size = UDim2.fromOffset(500, 400),
-        BackgroundColor3 = self.Context.Theme:Get("Accent2"),
-        BackgroundTransparency = 0.93,
+        Position = UDim2.new(1, 118, 0, -156),
+        Size = UDim2.fromOffset(500, 390),
+        BackgroundColor3 = Color3.fromRGB(139, 103, 207),
+        BackgroundTransparency = 0.88,
         BorderSizePixel = 0,
         ZIndex = 7,
     }, self.Content)
-
     Util.Corner(glow, 300)
+    Util.Gradient(glow, Color3.fromRGB(148, 112, 218), Color3.fromRGB(75, 67, 144), 35,
+        NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.55),
+            NumberSequenceKeypoint.new(1, 1),
+        }))
+
+    local lowerGlow = Util.Create("Frame", {
+        Name = "AmbientGlowLower",
+        AnchorPoint = Vector2.new(0, 1),
+        Position = UDim2.new(0, -100, 1, 140),
+        Size = UDim2.fromOffset(390, 310),
+        BackgroundColor3 = Color3.fromRGB(89, 106, 194),
+        BackgroundTransparency = 0.92,
+        BorderSizePixel = 0,
+        ZIndex = 7,
+    }, self.Content)
+    Util.Corner(lowerGlow, 300)
+    Util.Gradient(lowerGlow, Color3.fromRGB(91, 112, 205), Color3.fromRGB(48, 48, 115), 25,
+        NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.62),
+            NumberSequenceKeypoint.new(1, 1),
+        }))
 
     self.Ambient = Util.Create("Frame", {
         Name = "CosmosAmbient",
@@ -527,22 +551,85 @@ function Window:_BuildContent()
         ZIndex = 7,
     }, self.Content)
 
-    for index = 1, 36 do
+    for index = 1, 58 do
+        local bright = index % 9 == 0
+        local dotSize = bright and math.random(2, 3) or math.random(1, 2)
         local dot = Util.Create("Frame", {
-            Position = UDim2.new(math.random(4, 96) / 100, 0, math.random(4, 96) / 100, 0),
-            Size = UDim2.fromOffset(math.random(1, 2), math.random(1, 2)),
-            BackgroundColor3 = index % 4 == 0
-                and self.Context.Theme:Get("Accent2")
-                or self.Context.Theme:Get("Muted"),
-            BackgroundTransparency = math.random(72, 90) / 100,
+            Position = UDim2.new(math.random(3, 97) / 100, 0, math.random(4, 96) / 100, 0),
+            Size = UDim2.fromOffset(dotSize, dotSize),
+            BackgroundColor3 = bright and Color3.fromRGB(221, 216, 255)
+                or (index % 4 == 0 and Color3.fromRGB(161, 143, 226)
+                or Color3.fromRGB(198, 202, 221)),
+            BackgroundTransparency = bright and 0.46 or math.random(55, 82) / 100,
+            BorderSizePixel = 0,
+            ZIndex = 7,
+        }, self.Ambient)
+        Util.Corner(dot, 5)
+    end
+
+    local flares = {
+        {x = 0.16, y = 0.24, size = 21},
+        {x = 0.40, y = 0.13, size = 28},
+        {x = 0.72, y = 0.24, size = 18},
+        {x = 0.83, y = 0.69, size = 15},
+        {x = 0.30, y = 0.82, size = 13},
+    }
+
+    for index, flare in ipairs(flares) do
+        local holder = Util.Create("Frame", {
+            Name = "StarFlare",
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.new(flare.x, 0, flare.y, 0),
+            Size = UDim2.fromOffset(flare.size, flare.size),
+            BackgroundTransparency = 1,
             BorderSizePixel = 0,
             ZIndex = 7,
         }, self.Ambient)
 
-        Util.Corner(dot, 4)
+        local vertical = Util.Create("Frame", {
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.new(0, 1, 1, 0),
+            BackgroundColor3 = Color3.fromRGB(230, 228, 255),
+            BackgroundTransparency = index == 2 and 0.52 or 0.66,
+            BorderSizePixel = 0,
+            ZIndex = 7,
+        }, holder)
+        Util.Gradient(vertical, Color3.fromRGB(255, 255, 255), Color3.fromRGB(174, 159, 236), 90,
+            NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 1),
+                NumberSequenceKeypoint.new(0.5, 0.14),
+                NumberSequenceKeypoint.new(1, 1),
+            }))
+
+        local horizontal = Util.Create("Frame", {
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.new(1, 0, 0, 1),
+            BackgroundColor3 = Color3.fromRGB(230, 228, 255),
+            BackgroundTransparency = index == 2 and 0.52 or 0.66,
+            BorderSizePixel = 0,
+            ZIndex = 7,
+        }, holder)
+        Util.Gradient(horizontal, Color3.fromRGB(255, 255, 255), Color3.fromRGB(174, 159, 236), 0,
+            NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 1),
+                NumberSequenceKeypoint.new(0.5, 0.14),
+                NumberSequenceKeypoint.new(1, 1),
+            }))
+
+        local center = Util.Create("Frame", {
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.fromOffset(3, 3),
+            BackgroundColor3 = Color3.fromRGB(245, 242, 255),
+            BackgroundTransparency = 0.24,
+            BorderSizePixel = 0,
+            ZIndex = 8,
+        }, holder)
+        Util.Corner(center, 3)
     end
 end
-
 function Window:_BuildFooter()
     self.Footer = Util.Create("Frame", {
         Name = "ProfileFooter",
@@ -550,14 +637,14 @@ function Window:_BuildFooter()
         Position = UDim2.new(0, 10, 1, -10),
         Size = UDim2.new(1, -20, 0, 48),
         BackgroundColor3 = self.Context.Theme:Get("Surface"),
-        BackgroundTransparency = 0.18,
+        BackgroundTransparency = 0.07,
         BorderSizePixel = 0,
         ZIndex = 15,
     }, self.Sidebar)
 
     Util.Corner(self.Footer, 9)
     self.Footer:SetAttribute("CosmosGlass", true)
-    self.Footer:SetAttribute("CosmosBaseTransparency", 0.18)
+    self.Footer:SetAttribute("CosmosBaseTransparency", 0.07)
     Util.Stroke(self.Footer, self.Context.Theme:Get("Border"), 0.5)
 
     local players = Util.Service("Players")
@@ -586,7 +673,7 @@ function Window:_BuildFooter()
     Util.Corner(status, 6)
     Util.Stroke(status, self.Context.Theme:Get("Surface"), 0.1, 1.5)
 
-    Util.Label(self.Footer, player and player.DisplayName or "Player", 10,
+    Util.Label(self.Footer, player and player.DisplayName or "Player", 11,
         self.Context.Theme:Get("Text"), self.Context.Theme.Typography.Medium, {
             Position = UDim2.fromOffset(50, 7),
             Size = UDim2.new(1, -58, 0, 15),
@@ -594,7 +681,7 @@ function Window:_BuildFooter()
             ZIndex = 17,
         })
 
-    self.FooterUsername = Util.Label(self.Footer, player and ("@" .. player.Name) or "Cosmos user", 8,
+    self.FooterUsername = Util.Label(self.Footer, player and ("@" .. player.Name) or "Cosmos user", 9,
         self.Context.Theme:Get("Muted"), self.Context.Theme.Typography.Body, {
             Position = UDim2.fromOffset(50, 24),
             Size = UDim2.new(1, -58, 0, 13),
@@ -791,6 +878,7 @@ function Window:RefreshTheme()
     self.Sidebar.BackgroundColor3 = self.Context.Theme:Get("Sidebar")
     self.Content.BackgroundColor3 = self.Context.Theme:Get("BackgroundSoft")
     self.Root.BackgroundColor3 = self.Context.Theme:Get("Background")
+    self.Topbar.BackgroundColor3 = self.Context.Theme:Get("Background")
     self.Footer.BackgroundColor3 = self.Context.Theme:Get("Surface")
 end
 
@@ -800,7 +888,7 @@ function Window:SetBlur(enabled, amount)
 end
 
 function Window:SetTransparency(value)
-    self.GlassTransparency = Util.Clamp(tonumber(value) or self.GlassTransparency, 0.05, 0.65)
+    self.GlassTransparency = Util.Clamp(tonumber(value) or self.GlassTransparency, 0.05, 0.55)
     self.Root.BackgroundTransparency = self.GlassTransparency
     self.RootLayers.Border.Transparency = Util.Clamp(self.GlassTransparency * 0.65, 0.08, 0.7)
 
@@ -808,7 +896,7 @@ function Window:SetTransparency(value)
         if object:GetAttribute("CosmosGlass") then
             local base = object:GetAttribute("CosmosBaseTransparency")
             if base then
-                object.BackgroundTransparency = Util.Clamp(base + (self.GlassTransparency - 0.24), 0.04, 0.8)
+                object.BackgroundTransparency = Util.Clamp(base + (self.GlassTransparency - 0.10), 0.03, 0.68)
             end
         end
     end
