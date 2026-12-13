@@ -640,12 +640,6 @@ function Window:_BindWindow()
         end
     end, "WindowDragEnd")
 
-    self:_Connect(inputService.InputBegan, function(input, processed)
-        if processed or self.Destroyed then return end
-        if inputService:GetFocusedTextBox() then return end
-        -- Window and search hotkeys are handled by the centralized Hotkeys manager.
-    end, "WindowToggleKey")
-
     self:_Connect(self.Root:GetPropertyChangedSignal("AbsoluteSize"), function()
         self:_UpdateScale()
         self.Context.ShaderGlass:Update()
