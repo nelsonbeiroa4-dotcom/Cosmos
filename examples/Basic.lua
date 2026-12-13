@@ -87,7 +87,7 @@ Window = Cosmos:CreateWindow({
             end,
         },
         {
-            Icon = "link",
+            Icon = "book-open",
             Title = "ScriptBlox",
             Description = "Follow releases and discover community scripts.",
             ButtonText = "OPEN PROFILE",
