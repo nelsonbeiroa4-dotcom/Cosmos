@@ -44,6 +44,7 @@ local Main = Window:CreateTab({
 })
 
 local Section = Main:CreateSection("PLAYER")
+Main:Select()
 
 Section:CreateToggle({
     Name = "Example toggle",
