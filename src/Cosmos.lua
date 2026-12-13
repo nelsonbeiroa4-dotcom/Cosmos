@@ -10,7 +10,7 @@ local Cosmos = {}
 Cosmos.__index = Cosmos
 
 Cosmos.Name = "Cosmos UI"
-Cosmos.Version = "0.4.0"
+Cosmos.Version = "0.4.1"
 Cosmos.Theme = Theme
 Cosmos.Icon = Icon
 Cosmos.Assets = Assets

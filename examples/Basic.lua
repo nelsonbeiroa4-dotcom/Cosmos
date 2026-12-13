@@ -1,65 +1,65 @@
--- Cosmos UI v0.3.0
--- Potassium-first example using the raw GitHub loader.
+-- Cosmos UI v0.4.1
+-- Potassium-first example. Dashboard opens by default.
 
 local Cosmos = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/src/Cosmos.lua?v=0.3.0"
+    "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/dist/Cosmos.lua?v=0.4.1"
 ))()
 
 local Window
 
 local function info(title, content)
-    if Window then
-        Window:Notify({
-            Title = title,
-            Content = content,
-            Duration = 3,
-        })
+    if Window and not Window.Destroyed then
+        Window:Notify({Title = title, Content = content, Duration = 3})
     end
 end
 
 Window = Cosmos:CreateWindow({
+    Id = "CosmosDemo",
     Title = "COSMOS",
     Subtitle = "ROBLOX UI LIBRARY",
     Size = UDim2.fromOffset(740, 620),
     ToggleKey = Enum.KeyCode.RightControl,
+    Blur = 7,
+    Transparency = 0.22,
 
     HeaderActions = {
         {
             Name = "Fling Things and People",
-            Image = "rbxthumb://type=GameIcon&id=" .. tostring(game.PlaceId) .. "&w=100&h=100",
-            Width = 174,
-            Callback = function()
-                Window:SelectTab("Dashboard")
+            Icon = "gamepad-2",
+            Width = 176,
+            Callback = function(window)
+                window:SelectTab("Dashboard")
             end,
         },
         {
             Name = "244 games",
-            Icon = "▦",
-            Width = 108,
-            Callback = function()
-                Window:SelectTab("Supported Games")
+            Icon = "layout-grid",
+            Width = 104,
+            Callback = function(window)
+                window:SelectTab("Supported Games")
             end,
         },
         {
             Name = "Discord",
-            Icon = "●",
-            Width = 94,
+            Icon = "discord",
+            Width = 96,
             Accent = true,
             Callback = function()
-                info("Discord", "Connect your invite or link action here.")
+                info("Discord", "Connect your Discord invite action here.")
             end,
         },
     },
 
     Dashboard = {
         GameName = "Fling Things and People",
-        Description = "Current experience  ·  Place ID " .. tostring(game.PlaceId),
+        Description = "Current experience · Place ID " .. tostring(game.PlaceId),
         Status = "SUPPORTED",
         ButtonText = "LOAD SCRIPT",
         OnLoad = function(window)
             window:Notify({
                 Title = "Load script",
                 Content = "Connect your game-specific script here.",
+                Icon = "play",
                 Duration = 3,
             })
         end,
@@ -69,7 +69,7 @@ Window = Cosmos:CreateWindow({
         {
             Name = "Fling Things and People",
             Description = "Main supported experience.",
-            ButtonText = "SELECT",
+            Status = "SUPPORTED",
             Callback = function(window)
                 window:SelectTab("Main")
             end,
@@ -78,7 +78,7 @@ Window = Cosmos:CreateWindow({
 
     Community = {
         {
-            Icon = "●",
+            Icon = "discord",
             Title = "Discord",
             Description = "Announcements, updates and community support.",
             ButtonText = "JOIN SERVER",
@@ -87,7 +87,7 @@ Window = Cosmos:CreateWindow({
             end,
         },
         {
-            Icon = "✦",
+            Icon = "link",
             Title = "ScriptBlox",
             Description = "Follow releases and discover community scripts.",
             ButtonText = "OPEN PROFILE",
@@ -101,7 +101,7 @@ Window = Cosmos:CreateWindow({
 
 local Main = Window:CreateTab({
     Name = "Main",
-    Icon = "⌂",
+    Icon = "house",
     Group = "CUSTOM",
     Description = "Core options and quick actions.",
 })
@@ -110,7 +110,7 @@ local Player = Main:CreateSection("PLAYER")
 
 Player:CreateToggle({
     Name = "Example toggle",
-    Description = "A basic on/off control.",
+    Description = "A standard on/off control.",
     Default = false,
     Callback = function(enabled)
         print("Toggle:", enabled)
@@ -139,38 +139,99 @@ Player:CreateDropdown({
     end,
 })
 
+Player:CreateMultiDropdown({
+    Name = "Features",
+    Description = "Choose multiple options.",
+    Options = {"Visuals", "Movement", "Utility", "Extras"},
+    Default = {"Visuals"},
+    Callback = function(values)
+        print("Features:", table.concat(values, ", "))
+    end,
+})
+
 Player:CreateInput({
     Name = "Player name",
     Description = "Text input example.",
     Placeholder = "Type here...",
     Default = "",
+    MaxLength = 24,
     Callback = function(value)
         print("Input:", value)
     end,
 })
 
+Player:CreateTextArea({
+    Name = "Notes",
+    Description = "A multiline text field.",
+    Placeholder = "Write a note...",
+    Default = "",
+    Height = 122,
+    Callback = function(value)
+        print("Notes:", value)
+    end,
+})
+
 Player:CreateKeybind({
     Name = "Action key",
-    Description = "Click the key and press a new one.",
+    Description = "Click the key and press another one.",
     Default = Enum.KeyCode.G,
     Callback = function(input)
-        print("Keybind pressed:", input.KeyCode.Name)
+        print("Keybind:", input.KeyCode.Name)
+    end,
+})
+
+Player:CreateCheckbox({
+    Name = "Checkbox example",
+    Description = "A compact check control.",
+    Default = false,
+    Callback = function(value)
+        print("Checkbox:", value)
+    end,
+})
+
+Player:CreateColorPicker({
+    Name = "Accent colour",
+    Description = "Pick a colour using HSV or HEX.",
+    Default = Color3.fromRGB(100, 139, 255),
+    Callback = function(color, metadata)
+        print("Colour:", metadata and metadata.Hex)
     end,
 })
 
 local Actions = Main:CreateSection("ACTIONS")
+
 Actions:CreateButton({
     Name = "Show notification",
-    Description = "Checks the toast notification component.",
+    Description = "Checks the toast notification system.",
     ButtonText = "NOTIFY",
+    Icon = "bell",
     Callback = function()
         info("Cosmos", "The notification system is working.")
     end,
 })
 
+Actions:CreateButtonGroup({
+    Name = "Mode",
+    Description = "Choose the current mode.",
+    Options = {"Quiet", "Normal", "Fast"},
+    Default = "Normal",
+    Callback = function(value)
+        print("Mode:", value)
+    end,
+})
+
+Actions:CreateProgressBar({
+    Name = "Example progress",
+    Description = "A non-interactive progress indicator.",
+    Min = 0,
+    Max = 100,
+    Default = 64,
+})
+
 local environment = Window:GetEnvironment()
 Window:Notify({
-    Title = "Cosmos 0.3.0",
+    Title = "Cosmos 0.4.1",
     Content = "Executor: " .. tostring(environment.Executor),
+    Icon = "sparkles",
     Duration = 4,
 })
