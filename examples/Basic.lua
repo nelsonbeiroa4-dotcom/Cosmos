@@ -19,7 +19,7 @@ end
 
 Window = Cosmos:CreateWindow({
     Title = "COSMOS",
-    Subtitle = "FLING THINGS AND PEOPLE",
+    Subtitle = "ROBLOX UI LIBRARY",
     Size = UDim2.fromOffset(740, 620),
     ToggleKey = Enum.KeyCode.RightControl,
 
