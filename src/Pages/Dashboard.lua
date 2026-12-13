@@ -8,20 +8,22 @@ local function panel(window, parent, name, position, size, transparency, radius)
         Position = position,
         Size = size,
         Radius = radius or 12,
-        Transparency = transparency or 0.24,
-        BorderTransparency = 0.34,
+        Transparency = transparency or 0.10,
+        BorderTransparency = 0.26,
         BorderThickness = 1,
         Shadow = true,
-        ShadowTransparency = 0.54,
+        StandaloneShadow = true,
+        ShadowTransparency = 0.66,
         ZIndex = 11,
-        GradientTop = window.Context.Theme:Get("Surface2"),
+        GradientTop = Color3.fromRGB(31, 31, 47),
         GradientBottom = window.Context.Theme:Get("Surface"),
-        GradientTopAlpha = 0.28,
-        GradientBottomAlpha = 0.48,
+        GradientTopAlpha = 0.18,
+        GradientBottomAlpha = 0.46,
+        InnerBorderTransparency = 0.93,
     })
 
     frame:SetAttribute("CosmosGlass", true)
-    frame:SetAttribute("CosmosBaseTransparency", transparency or 0.24)
+    frame:SetAttribute("CosmosBaseTransparency", transparency or 0.10)
     return frame
 end
 
@@ -40,7 +42,7 @@ local function sectionHeading(window, parent, text, y, iconName)
         })
     end
 
-    Util.Label(holder, string.upper(text), 9,
+    Util.Label(holder, string.upper(text), 10,
         window.Context.Theme:Get("Muted"), window.Context.Theme.Typography.Heading, {
             Position = UDim2.fromOffset(iconName and 18 or 0, 0),
             Size = UDim2.new(1, -18, 1, 0),
@@ -92,7 +94,7 @@ local function buildProfile(window, parent, config)
         "ProfileCard",
         UDim2.fromOffset(0, 0),
         UDim2.new(1, 0, 0, 104),
-        0.22,
+        0.08,
         12
     )
 
@@ -124,14 +126,14 @@ local function buildProfile(window, parent, config)
         or (hour < 18 and "Good afternoon," or "Good evening,")
     )
 
-    Util.Label(profile, greeting, 10, window.Context.Theme:Get("Muted"),
+    Util.Label(profile, greeting, 11, window.Context.Theme:Get("Muted"),
         window.Context.Theme.Typography.Body, {
             Position = UDim2.fromOffset(102, 17),
             Size = UDim2.new(0.52, -102, 0, 17),
             ZIndex = 14,
         })
 
-    Util.Label(profile, displayName, 18, window.Context.Theme:Get("Text"),
+    Util.Label(profile, displayName, 20, window.Context.Theme:Get("Text"),
         window.Context.Theme.Typography.Heading, {
             Position = UDim2.fromOffset(102, 36),
             Size = UDim2.new(0.52, -102, 0, 26),
@@ -155,7 +157,7 @@ local function buildProfile(window, parent, config)
             ZIndex = 14,
         })
 
-    local dateLabel = Util.Label(profile, Util.FormatDate(), 9,
+    local dateLabel = Util.Label(profile, Util.FormatDate(), 10,
         window.Context.Theme:Get("Muted"), window.Context.Theme.Typography.Body, {
             AnchorPoint = Vector2.new(1, 0),
             Position = UDim2.new(1, -18, 0, 49),
@@ -187,21 +189,42 @@ local function buildGameCard(window, parent, config)
         "CurrentServerCard",
         UDim2.fromOffset(0, 144),
         UDim2.new(1, 0, 0, 128),
-        0.22,
+        0.08,
         12
     )
 
     local iconHolder = Util.Create("Frame", {
         Position = UDim2.fromOffset(15, 14),
         Size = UDim2.fromOffset(96, 100),
-        BackgroundColor3 = window.Context.Theme:Get("Surface2"),
-        BackgroundTransparency = 0.06,
+        BackgroundColor3 = Color3.fromRGB(25, 30, 49),
+        BackgroundTransparency = 0.02,
         BorderSizePixel = 0,
+        ClipsDescendants = true,
         ZIndex = 14,
     }, card)
 
     Util.Corner(iconHolder, 11)
-    Util.Stroke(iconHolder, window.Context.Theme:Get("Border"), 0.38)
+    Util.Gradient(iconHolder, Color3.fromRGB(62, 74, 145), Color3.fromRGB(29, 26, 62), 35,
+        NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.04),
+            NumberSequenceKeypoint.new(1, 0.1),
+        }))
+    Util.Stroke(iconHolder, window.Context.Theme:Get("Border"), 0.3)
+
+    -- Always render a proper fallback. The game thumbnail is layered above it
+    -- and only replaces it visually when Roblox successfully resolves the image.
+    window.Context.Icon:Create(iconHolder, "gamepad-2", 46,
+        Color3.fromRGB(210, 216, 255), {
+            Position = UDim2.fromOffset(25, 27),
+            ZIndex = 15,
+            Stroke = 1.8,
+        })
+
+    window.Context.Icon:Create(iconHolder, "sparkles", 16, Color3.fromRGB(207, 197, 255), {
+        Position = UDim2.fromOffset(65, 13),
+        ZIndex = 15,
+        Stroke = 1.2,
+    })
 
     local gameIcon = config.GameIcon or window.Config.GameIcon or (
         "rbxthumb://type=GameIcon&id=" .. tostring(game.PlaceId) .. "&w=150&h=150"
@@ -210,12 +233,12 @@ local function buildGameCard(window, parent, config)
     local image = Util.Image(iconHolder, gameIcon, {
         Size = UDim2.fromScale(1, 1),
         ScaleType = Enum.ScaleType.Crop,
-        ZIndex = 15,
+        ZIndex = 16,
     })
-
+    image.BackgroundTransparency = 1
     Util.Corner(image, 11)
 
-    Util.Label(card, gameName, 14, window.Context.Theme:Get("Text"),
+    Util.Label(card, gameName, 16, window.Context.Theme:Get("Text"),
         window.Context.Theme.Typography.Heading, {
             Position = UDim2.fromOffset(127, 24),
             Size = UDim2.new(1, -300, 0, 24),
@@ -223,7 +246,7 @@ local function buildGameCard(window, parent, config)
             ZIndex = 15,
         })
 
-    Util.Label(card, description, 9, window.Context.Theme:Get("Muted"),
+    Util.Label(card, description, 10, window.Context.Theme:Get("Muted"),
         window.Context.Theme.Typography.Body, {
             Position = UDim2.fromOffset(128, 54),
             Size = UDim2.new(1, -300, 0, 18),
@@ -243,7 +266,7 @@ local function buildGameCard(window, parent, config)
     local loadButton = Util.Button(card, "", {
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -15, 0.5, 0),
-        Size = UDim2.fromOffset(146, 38),
+        Size = UDim2.fromOffset(150, 39),
         BackgroundColor3 = Color3.fromRGB(47, 26, 38),
         BackgroundTransparency = 0.04,
         Text = "",
@@ -258,7 +281,7 @@ local function buildGameCard(window, parent, config)
         ZIndex = 17,
     })
 
-    Util.Label(loadButton, config.ButtonText or "LOAD SCRIPT", 9,
+    Util.Label(loadButton, config.ButtonText or "LOAD SCRIPT", 10,
         Color3.fromRGB(255, 218, 227), window.Context.Theme.Typography.Heading, {
             Position = UDim2.fromOffset(34, 0),
             Size = UDim2.new(1, -41, 1, 0),
@@ -301,31 +324,48 @@ local function buildCommunity(window, parent, entries)
         local item = entries[index]
         local isAccent = item.Accent == true
         local firstColor = isAccent
-            and Color3.fromRGB(105, 78, 196)
-            or Color3.fromRGB(94, 113, 220)
+            and Color3.fromRGB(119, 82, 214)
+            or Color3.fromRGB(104, 121, 238)
         local secondColor = isAccent
-            and Color3.fromRGB(48, 30, 104)
-            or Color3.fromRGB(34, 46, 119)
+            and Color3.fromRGB(56, 35, 122)
+            or Color3.fromRGB(43, 50, 139)
 
         local card = Util.Create("Frame", {
             Name = "CommunityCard",
             Position = index == 1
                 and UDim2.fromOffset(0, 0)
                 or UDim2.new(0.5, 6, 0, 0),
-            Size = UDim2.new(0.5, -6, 0, 143),
+            Size = UDim2.new(0.5, -6, 0, 148),
             BackgroundColor3 = firstColor,
-            BackgroundTransparency = 0.16,
+            BackgroundTransparency = 0.06,
             BorderSizePixel = 0,
+            ClipsDescendants = true,
             ZIndex = 11,
         }, parent)
 
         Util.Corner(card, 12)
         Util.Gradient(card, firstColor, secondColor, 25,
             NumberSequence.new({
-                NumberSequenceKeypoint.new(0, 0.07),
-                NumberSequenceKeypoint.new(1, 0.18),
+                NumberSequenceKeypoint.new(0, 0.03),
+                NumberSequenceKeypoint.new(1, 0.12),
             }))
-        Util.Stroke(card, Color3.fromRGB(155, 164, 255), 0.64)
+        Util.Stroke(card, Color3.fromRGB(178, 185, 255), 0.5)
+
+        local watermark = window.Context.Icon:Create(card, item.WatermarkIcon or item.Icon or "users", 116,
+            Color3.fromRGB(255, 255, 255), {
+                AnchorPoint = Vector2.new(1, 1),
+                Position = UDim2.new(1, 13, 1, 12),
+                Size = UDim2.fromOffset(116, 116),
+                ZIndex = 12,
+                Stroke = 1.45,
+            })
+        watermark.Frame.BackgroundTransparency = 1
+        for _, shape in ipairs(watermark.Objects) do
+            shape.BackgroundTransparency = 0.92
+            for _, edge in ipairs(shape:GetChildren()) do
+                if edge:IsA("UIStroke") then edge.Transparency = 0.92 end
+            end
+        end
 
         window.Context.Icon:Create(card, item.Icon or "users", 22,
             Color3.new(1, 1, 1), {
@@ -333,7 +373,7 @@ local function buildCommunity(window, parent, entries)
                 ZIndex = 14,
             })
 
-        Util.Label(card, item.Title or "Community", 13, Color3.new(1, 1, 1),
+        Util.Label(card, item.Title or "Community", 14, Color3.new(1, 1, 1),
             window.Context.Theme.Typography.Heading, {
                 Position = UDim2.fromOffset(52, 12),
                 Size = UDim2.new(1, -65, 0, 23),
@@ -341,7 +381,7 @@ local function buildCommunity(window, parent, entries)
                 ZIndex = 14,
             })
 
-        Util.Label(card, item.Description or "", 9,
+        Util.Label(card, item.Description or "", 10,
             Color3.fromRGB(225, 228, 255), window.Context.Theme.Typography.Body, {
                 Position = UDim2.fromOffset(14, 51),
                 Size = UDim2.new(1, -28, 0, 31),
@@ -351,8 +391,8 @@ local function buildCommunity(window, parent, entries)
             })
 
         local action = Util.Button(card, "", {
-            Position = UDim2.fromOffset(14, 102),
-            Size = UDim2.fromOffset(128, 27),
+            Position = UDim2.fromOffset(14, 106),
+            Size = UDim2.fromOffset(134, 30),
             BackgroundColor3 = Color3.fromRGB(255, 255, 255),
             BackgroundTransparency = 0.83,
             Text = "",
@@ -360,7 +400,7 @@ local function buildCommunity(window, parent, entries)
         })
 
         Util.Corner(action, 15)
-        Util.Label(action, item.ButtonText or "OPEN", 8,
+        Util.Label(action, item.ButtonText or "OPEN", 9,
             Color3.new(1, 1, 1), window.Context.Theme.Typography.Heading, {
                 Size = UDim2.fromScale(1, 1),
                 TextXAlignment = Enum.TextXAlignment.Center,
@@ -411,7 +451,7 @@ function Dashboard.Build(window)
     tab.Content.AutomaticSize = Enum.AutomaticSize.None
     tab.Content.Position = UDim2.new()
 
-    tab.Kicker = Util.Label(tab.Page, "YOUR GAMES, AT A GLANCE", 9,
+    tab.Kicker = Util.Label(tab.Page, "YOUR GAMES, AT A GLANCE", 10,
         window.Context.Theme:Get("Muted"), window.Context.Theme.Typography.Heading, {
             Position = UDim2.fromOffset(0, 13),
             Size = UDim2.new(1, 0, 0, 19),
@@ -429,7 +469,7 @@ function Dashboard.Build(window)
     tab.CommunityFrame = Util.Create("Frame", {
         Name = "CommunityCards",
         Position = UDim2.fromOffset(0, 315),
-        Size = UDim2.new(1, 0, 0, 143),
+        Size = UDim2.new(1, 0, 0, 148),
         BackgroundTransparency = 1,
         ZIndex = 11,
     }, tab.Content)
