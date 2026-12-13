@@ -7,7 +7,33 @@
 
 local Cosmos = {}
 Cosmos.__index = Cosmos
-Cosmos.Version = "0.1.0"
+Cosmos.Version = "0.2.0"
+
+local function detectEnvironment()
+    local executorName = "Unknown"
+    if type(identifyexecutor) == "function" then
+        local ok, value = pcall(identifyexecutor)
+        if ok and value then executorName = tostring(value) end
+    end
+
+    local sharedEnvironment = nil
+    if type(getgenv) == "function" then
+        local ok, value = pcall(getgenv)
+        if ok and type(value) == "table" then sharedEnvironment = value end
+    end
+
+    local normalized = string.lower(executorName)
+    return {
+        Executor = executorName,
+        IsPotassium = string.find(normalized, "potassium", 1, true) ~= nil,
+        HasGetHui = type(gethui) == "function" or type(get_hidden_gui) == "function",
+        HasGetGenv = type(getgenv) == "function",
+        HasDrawing = type(Drawing) == "table",
+        SharedEnvironment = sharedEnvironment,
+    }
+end
+
+Cosmos.Environment = detectEnvironment()
 
 local WindowMethods = {}
 WindowMethods.__index = WindowMethods
@@ -17,16 +43,17 @@ local SectionMethods = {}
 SectionMethods.__index = SectionMethods
 
 local C = {
-    bg = Color3.fromRGB(9, 12, 19),
-    surface = Color3.fromRGB(14, 19, 29),
-    raised = Color3.fromRGB(20, 27, 40),
-    hover = Color3.fromRGB(28, 37, 54),
-    border = Color3.fromRGB(40, 51, 70),
-    text = Color3.fromRGB(235, 240, 249),
-    muted = Color3.fromRGB(144, 157, 177),
-    accent = Color3.fromRGB(105, 139, 255),
-    accent2 = Color3.fromRGB(155, 139, 255),
+    bg = Color3.fromRGB(8, 11, 18),
+    surface = Color3.fromRGB(11, 16, 25),
+    raised = Color3.fromRGB(18, 25, 38),
+    hover = Color3.fromRGB(29, 39, 57),
+    border = Color3.fromRGB(43, 53, 72),
+    text = Color3.fromRGB(237, 241, 249),
+    muted = Color3.fromRGB(151, 162, 181),
+    accent = Color3.fromRGB(91, 132, 255),
+    accent2 = Color3.fromRGB(139, 104, 239),
     success = Color3.fromRGB(65, 205, 153),
+    violet = Color3.fromRGB(83, 54, 140),
 }
 
 local function make(className, properties, parent)
@@ -95,10 +122,18 @@ end
 local function guiParents()
     local candidates = {}
 
-    -- Optional executor-specific GUI parent. Cosmos does not need executor APIs.
+    -- Potassium exposes gethui in its UNC environment. Prefer the hidden
+    -- container so the UI stays independent from the game's PlayerGui.
     if type(gethui) == "function" then
         local ok, result = pcall(gethui)
-        if ok and result then table.insert(candidates, result) end
+        if ok and typeof(result) == "Instance" then
+            table.insert(candidates, result)
+        end
+    elseif type(get_hidden_gui) == "function" then
+        local ok, result = pcall(get_hidden_gui)
+        if ok and typeof(result) == "Instance" then
+            table.insert(candidates, result)
+        end
     end
 
     local okCore, core = pcall(function() return game:GetService("CoreGui") end)
@@ -120,6 +155,7 @@ local function services()
         Tween = game:GetService("TweenService"),
         Input = game:GetService("UserInputService"),
         Workspace = game:GetService("Workspace"),
+        Players = game:GetService("Players"),
     }
 end
 
@@ -146,13 +182,48 @@ function WindowMethods:_Tween(object, properties, duration)
     if ok and tween then tween:Play() end
 end
 
+
+function WindowMethods:AddHeaderAction(configuration, order)
+    if self.Destroyed or not self.HeaderActions then return nil end
+    local config = configuration or {}
+    local title = tostring(config.Name or config.Title or config.Text or "Action")
+    local icon = config.Icon and (tostring(config.Icon) .. "  ") or ""
+    local width = tonumber(config.Width) or math.clamp(48 + (#title * 6), 88, 190)
+
+    local control = button(self.HeaderActions, icon .. title, {
+        Size = UDim2.fromOffset(width, 31),
+        BackgroundColor3 = config.Accent and C.accent or C.raised,
+        TextColor3 = config.Accent and Color3.new(1, 1, 1) or C.text,
+        TextSize = 10,
+        Font = Enum.Font.GothamSemibold,
+        LayoutOrder = order or 1,
+    })
+    addCorner(control, 16)
+    addStroke(control, config.Accent and C.accent2 or C.border, 0.35)
+
+    self:_Connect(control.MouseEnter, function()
+        self:_Tween(control, {
+            BackgroundColor3 = config.Accent and Color3.fromRGB(112, 145, 255) or C.hover,
+        }, 0.12)
+    end)
+    self:_Connect(control.MouseLeave, function()
+        self:_Tween(control, {
+            BackgroundColor3 = config.Accent and C.accent or C.raised,
+        }, 0.12)
+    end)
+    self:_Connect(control.MouseButton1Click, function()
+        self:_Call(config.Callback, self, config)
+    end)
+    return control
+end
+
 function WindowMethods:_Build()
     local gui = make("ScreenGui", {
         Name = "CosmosUI",
         ResetOnSpawn = false,
         IgnoreGuiInset = true,
         ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-        DisplayOrder = 90,
+        DisplayOrder = 1000000,
     })
 
     local parented, lastError = false, nil
@@ -171,7 +242,13 @@ function WindowMethods:_Build()
         Name = "Window",
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
-        Size = self.Config.Size or UDim2.fromOffset(780, 520),
+        Size = self.Config.Size or (function()
+            local camera = self.Services.Workspace.CurrentCamera
+            local viewport = camera and camera.ViewportSize or Vector2.new(1280, 720)
+            local width = math.max(340, math.min(1020, viewport.X - 40))
+            local height = math.max(420, math.min(690, viewport.Y - 40))
+            return UDim2.fromOffset(width, height)
+        end)(),
         BackgroundColor3 = C.bg,
         BorderSizePixel = 0,
         ClipsDescendants = true,
@@ -184,15 +261,15 @@ function WindowMethods:_Build()
     local top = make("Frame", {
         Name = "Topbar",
         Active = true,
-        Size = UDim2.new(1, 0, 0, 58),
+        Size = UDim2.new(1, 0, 0, 64),
         BackgroundColor3 = Color3.fromRGB(11, 15, 23),
         BorderSizePixel = 0,
     }, root)
     self.Topbar = top
 
     local mark = make("Frame", {
-        Position = UDim2.fromOffset(15, 11),
-        Size = UDim2.fromOffset(36, 36),
+        Position = UDim2.fromOffset(16, 12),
+        Size = UDim2.fromOffset(39, 39),
         BackgroundColor3 = C.accent,
         BorderSizePixel = 0,
     }, top)
@@ -205,12 +282,31 @@ function WindowMethods:_Build()
 
     self.TitleLabel = label(top, self.Config.Title or "COSMOS", 17, C.text, Enum.Font.GothamBold, {
         Position = UDim2.fromOffset(61, 8),
-        Size = UDim2.new(0, 220, 0, 23),
+        Size = UDim2.new(0, 170, 0, 23),
     })
     self.SubtitleLabel = label(top, self.Config.Subtitle or "ROBLOX UI LIBRARY", 9, C.muted, Enum.Font.GothamBold, {
         Position = UDim2.fromOffset(62, 31),
-        Size = UDim2.new(0, 220, 0, 13),
+        Size = UDim2.new(0, 170, 0, 13),
     })
+
+    local actionHolder = make("Frame", {
+        Name = "HeaderActions",
+        Position = UDim2.fromOffset(245, 11),
+        Size = UDim2.new(1, -455, 0, 42),
+        BackgroundTransparency = 1,
+    }, top)
+    self.HeaderActions = actionHolder
+    make("UIListLayout", {
+        FillDirection = Enum.FillDirection.Horizontal,
+        HorizontalAlignment = Enum.HorizontalAlignment.Left,
+        VerticalAlignment = Enum.VerticalAlignment.Center,
+        Padding = UDim.new(0, 8),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+    }, actionHolder)
+
+    for index, action in ipairs(self.Config.HeaderActions or {}) do
+        self:AddHeaderAction(action, index)
+    end
 
     local chip = make("Frame", {
         AnchorPoint = Vector2.new(1, 0.5),
@@ -252,8 +348,8 @@ function WindowMethods:_Build()
 
     local sidebar = make("Frame", {
         Name = "Sidebar",
-        Position = UDim2.fromOffset(0, 59),
-        Size = UDim2.new(0, 176, 1, -59),
+        Position = UDim2.fromOffset(0, 65),
+        Size = UDim2.new(0, 192, 1, -65),
         BackgroundColor3 = Color3.fromRGB(9, 13, 20),
         BorderSizePixel = 0,
     }, root)
@@ -267,7 +363,7 @@ function WindowMethods:_Build()
     local tabList = make("ScrollingFrame", {
         Name = "TabList",
         Position = UDim2.fromOffset(10, 43),
-        Size = UDim2.new(1, -20, 1, -105),
+        Size = UDim2.new(1, -20, 1, -112),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         ScrollBarThickness = 2,
@@ -287,7 +383,7 @@ function WindowMethods:_Build()
     local footer = make("Frame", {
         AnchorPoint = Vector2.new(0, 1),
         Position = UDim2.new(0, 10, 1, -10),
-        Size = UDim2.new(1, -20, 0, 44),
+        Size = UDim2.new(1, -20, 0, 50),
         BackgroundColor3 = C.surface,
         BorderSizePixel = 0,
     }, sidebar)
@@ -311,13 +407,31 @@ function WindowMethods:_Build()
 
     local content = make("Frame", {
         Name = "Content",
-        Position = UDim2.fromOffset(177, 59),
-        Size = UDim2.new(1, -177, 1, -59),
+        Position = UDim2.fromOffset(193, 65),
+        Size = UDim2.new(1, -193, 1, -65),
         BackgroundColor3 = Color3.fromRGB(13, 17, 27),
         BorderSizePixel = 0,
         ClipsDescendants = true,
     }, root)
     self.Content = content
+    addGradient(content, Color3.fromRGB(27, 20, 43), Color3.fromRGB(12, 17, 28), 28)
+
+    local glow = make("Frame", {
+        Name = "AmbientGlow",
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, 90, 0, -120),
+        Size = UDim2.fromOffset(460, 360),
+        BackgroundColor3 = Color3.fromRGB(94, 59, 144),
+        BackgroundTransparency = 0.76,
+        BorderSizePixel = 0,
+        ZIndex = 0,
+    }, content)
+    addCorner(glow, 300)
+    local glowGradient = addGradient(glow, Color3.fromRGB(89, 58, 147), Color3.fromRGB(31, 32, 63), 110)
+    glowGradient.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.25),
+        NumberSequenceKeypoint.new(1, 0.95),
+    })
 
     local decor = make("Frame", {
         Name = "Ambient",
@@ -325,7 +439,8 @@ function WindowMethods:_Build()
         BackgroundTransparency = 1,
         ZIndex = 0,
     }, content)
-    for index = 1, 26 do
+    self.Ambient = decor
+    for index = 1, 42 do
         local star = make("Frame", {
             Position = UDim2.new(math.random(4, 96) / 100, 0, math.random(4, 96) / 100, 0),
             Size = UDim2.fromOffset(math.random(1, 2), math.random(1, 2)),
@@ -340,7 +455,7 @@ function WindowMethods:_Build()
     local notifications = make("Frame", {
         Name = "Notifications",
         AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, -18, 0, 70),
+        Position = UDim2.new(1, -18, 0, 78),
         Size = UDim2.fromOffset(285, 0),
         AutomaticSize = Enum.AutomaticSize.Y,
         BackgroundTransparency = 1,
@@ -390,20 +505,7 @@ function WindowMethods:_Build()
         if input.KeyCode == self.ToggleKey then self:Toggle() end
     end)
 
-    local dashboard = self:CreateTab({
-        Name = "Dashboard",
-        Icon = "⌂",
-        Description = "A clean workspace for your script.",
-    })
-    local overview = dashboard:CreateSection("OVERVIEW")
-    overview:CreateParagraph({
-        Title = "Welcome to Cosmos",
-        Content = "Your interface is ready. Add tabs, sections and controls from your script to build the workspace you need.",
-    })
-    local quick = dashboard:CreateSection("QUICK START")
-    quick:CreateLabel("Create a tab with Window:CreateTab({Name = \"Main\", Icon = \"◈\"}).")
-    quick:CreateLabel("Add controls with CreateButton, CreateToggle, CreateSlider and CreateDropdown.")
-    self:SelectTab("Dashboard")
+    self:_BuildDefaultTabs()
 end
 
 function WindowMethods:CreateTab(configuration, icon)
@@ -413,12 +515,24 @@ function WindowMethods:CreateTab(configuration, icon)
     config = config or {}
 
     local name = tostring(config.Name or ("Tab " .. tostring(#self.Tabs + 1)))
+    local group = string.upper(tostring(config.Group or "CUSTOM"))
+
+    if self.LastTabGroup ~= group then
+        self.NavOrder = (self.NavOrder or 0) + 1
+        label(self.TabList, group, 9, C.muted, Enum.Font.GothamBold, {
+            Size = UDim2.new(1, 0, 0, 18),
+            LayoutOrder = self.NavOrder,
+        })
+        self.LastTabGroup = group
+    end
+
+    self.NavOrder = (self.NavOrder or 0) + 1
     local tabButton = button(self.TabList, "", {
         Size = UDim2.new(1, 0, 0, 37),
         BackgroundColor3 = C.surface,
         BackgroundTransparency = 1,
         Text = "",
-        LayoutOrder = #self.Tabs + 1,
+        LayoutOrder = self.NavOrder,
     })
     addCorner(tabButton, 8)
 
@@ -449,19 +563,27 @@ function WindowMethods:CreateTab(configuration, icon)
         ZIndex = 1,
     }, self.Content)
 
-    label(page, name, 21, C.text, Enum.Font.GothamBold, {
-        Position = UDim2.fromOffset(22, 17),
-        Size = UDim2.new(1, -44, 0, 27),
-    })
-    label(page, config.Description or "Configure your options below.", 11, C.muted, Enum.Font.Gotham, {
+    local pageTitle = label(page, config.Kicker or config.PageTitle or name, config.Kicker and 10 or 21,
+        config.Kicker and C.muted or C.text,
+        Enum.Font.GothamBold, {
+            Position = UDim2.fromOffset(22, config.Kicker and 13 or 17),
+            Size = UDim2.new(1, -44, 0, config.Kicker and 20 or 27),
+            TextXAlignment = config.Kicker and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left,
+        })
+    local pageDescription = label(page, config.Description or "Configure your options below.", 11, C.muted, Enum.Font.Gotham, {
         Position = UDim2.fromOffset(23, 45),
         Size = UDim2.new(1, -46, 0, 18),
     })
+    if config.Kicker then
+        pageTitle.TextTransparency = 0.08
+        pageDescription.Visible = false
+    end
 
+    local scrollY = config.FreeLayout and (config.Kicker and 40 or 58) or 76
     local scroll = make("ScrollingFrame", {
         Name = "PageContent",
-        Position = UDim2.fromOffset(20, 76),
-        Size = UDim2.new(1, -40, 1, -91),
+        Position = UDim2.fromOffset(20, scrollY),
+        Size = UDim2.new(1, -40, 1, -(scrollY + 15)),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         ScrollBarThickness = 3,
@@ -473,9 +595,14 @@ function WindowMethods:CreateTab(configuration, icon)
         Padding = UDim.new(0, 13),
         SortOrder = Enum.SortOrder.LayoutOrder,
     }, scroll)
-    self:_Connect(layout:GetPropertyChangedSignal("AbsoluteContentSize"), function()
-        scroll.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 18)
-    end)
+
+    if config.FreeLayout then
+        layout:Destroy()
+    else
+        self:_Connect(layout:GetPropertyChangedSignal("AbsoluteContentSize"), function()
+            scroll.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 18)
+        end)
+    end
 
     local tab = setmetatable({
         Window = self,
@@ -484,6 +611,8 @@ function WindowMethods:CreateTab(configuration, icon)
         SelectedBar = selectedBar,
         Page = page,
         Scroll = scroll,
+        Layout = config.FreeLayout and nil or layout,
+        Group = group,
         Sections = {},
         CurrentSection = nil,
     }, TabMethods)
@@ -492,6 +621,346 @@ function WindowMethods:CreateTab(configuration, icon)
     self:_Connect(tabButton.MouseButton1Click, function() self:SelectTab(tab) end)
     if not self.SelectedTab then self:SelectTab(tab) end
     return tab
+end
+
+
+function WindowMethods:_BuildDashboard()
+    local dashboardConfig = self.Config.Dashboard or {}
+    local profileConfig = dashboardConfig.Profile or self.Config.Profile or {}
+    local player = self.Services.Players.LocalPlayer
+
+    local tab = self:CreateTab({
+        Name = "Dashboard",
+        Icon = "⌂",
+        Group = "OVERVIEW",
+        Kicker = "YOUR GAMES, AT A GLANCE",
+        FreeLayout = true,
+        Description = "Your games and current session.",
+    })
+
+    local scroll = tab.Scroll
+    local displayName = tostring(profileConfig.DisplayName or (player and player.DisplayName) or "Player")
+    local username = tostring(profileConfig.Username or (player and player.Name) or "local player")
+    local userId = tonumber(profileConfig.UserId or (player and player.UserId))
+    local avatar = profileConfig.Avatar
+
+    local profile = make("Frame", {
+        Name = "ProfileCard",
+        Position = UDim2.fromOffset(0, 0),
+        Size = UDim2.new(1, 0, 0, 104),
+        BackgroundColor3 = C.surface,
+        BorderSizePixel = 0,
+        ZIndex = 2,
+    }, scroll)
+    addCorner(profile, 13)
+    addStroke(profile, C.border, 0.15)
+
+    local profileAvatar = make("ImageLabel", {
+        Position = UDim2.fromOffset(16, 15),
+        Size = UDim2.fromOffset(72, 72),
+        BackgroundColor3 = C.raised,
+        BorderSizePixel = 0,
+        Image = avatar or (userId and ("rbxthumb://type=AvatarHeadShot&id=" .. tostring(userId) .. "&w=150&h=150") or ""),
+        ScaleType = Enum.ScaleType.Crop,
+        ZIndex = 3,
+    }, profile)
+    addCorner(profileAvatar, 36)
+    addStroke(profileAvatar, C.accent, 0.35)
+
+    local hour = tonumber(os.date("%H")) or 12
+    local greeting = profileConfig.Greeting or (hour < 12 and "Good morning," or (hour < 18 and "Good afternoon," or "Good evening,"))
+    label(profile, greeting, 11, C.muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(104, 18),
+        Size = UDim2.new(0.48, -104, 0, 17),
+        ZIndex = 3,
+    })
+    label(profile, displayName, 19, C.text, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(104, 37),
+        Size = UDim2.new(0.48, -104, 0, 27),
+        ZIndex = 3,
+    })
+    label(profile, "@" .. username, 10, C.muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(105, 66),
+        Size = UDim2.new(0.48, -105, 0, 16),
+        ZIndex = 3,
+    })
+
+    label(profile, os.date("%H:%M"), 23, C.text, Enum.Font.GothamBold, {
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -20, 0, 18),
+        Size = UDim2.new(0, 150, 0, 28),
+        TextXAlignment = Enum.TextXAlignment.Right,
+        ZIndex = 3,
+    })
+    label(profile, os.date("%A, %d %B"), 10, C.muted, Enum.Font.Gotham, {
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -20, 0, 51),
+        Size = UDim2.new(0, 190, 0, 18),
+        TextXAlignment = Enum.TextXAlignment.Right,
+        ZIndex = 3,
+    })
+
+    label(scroll, "⌖  THIS SERVER", 10, C.muted, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(2, 119),
+        Size = UDim2.new(1, -4, 0, 18),
+        ZIndex = 2,
+    })
+
+    local gameCard = make("Frame", {
+        Name = "CurrentGameCard",
+        Position = UDim2.fromOffset(0, 144),
+        Size = UDim2.new(1, 0, 0, 128),
+        BackgroundColor3 = C.surface,
+        BorderSizePixel = 0,
+        ZIndex = 2,
+    }, scroll)
+    addCorner(gameCard, 13)
+    addStroke(gameCard, C.border, 0.15)
+
+    local iconHolder = make("Frame", {
+        Position = UDim2.fromOffset(16, 15),
+        Size = UDim2.fromOffset(96, 98),
+        BackgroundColor3 = C.raised,
+        BorderSizePixel = 0,
+        ZIndex = 3,
+    }, gameCard)
+    addCorner(iconHolder, 12)
+    addGradient(iconHolder, Color3.fromRGB(39, 54, 93), Color3.fromRGB(47, 31, 74), 40)
+
+    if dashboardConfig.GameIcon then
+        make("ImageLabel", {
+            Size = UDim2.fromScale(1, 1),
+            BackgroundTransparency = 1,
+            Image = tostring(dashboardConfig.GameIcon),
+            ScaleType = Enum.ScaleType.Crop,
+            ZIndex = 4,
+        }, iconHolder)
+    else
+        label(iconHolder, "✦", 34, C.accent2, Enum.Font.GothamBold, {
+            Size = UDim2.fromScale(1, 1),
+            TextXAlignment = Enum.TextXAlignment.Center,
+            ZIndex = 4,
+        })
+    end
+
+    label(gameCard, dashboardConfig.GameName or "Current experience", 17, C.text, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(128, 27),
+        Size = UDim2.new(1, -330, 0, 27),
+        ZIndex = 3,
+    })
+    label(gameCard, dashboardConfig.Description or ("Place ID  ·  " .. tostring(game.PlaceId)), 10, C.muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(129, 58),
+        Size = UDim2.new(1, -330, 0, 20),
+        ZIndex = 3,
+    })
+
+    local status = make("Frame", {
+        Position = UDim2.fromOffset(129, 84),
+        Size = UDim2.fromOffset(76, 19),
+        BackgroundColor3 = Color3.fromRGB(15, 51, 43),
+        BorderSizePixel = 0,
+        ZIndex = 3,
+    }, gameCard)
+    addCorner(status, 6)
+    label(status, dashboardConfig.Status or "CONNECTED", 8, C.success, Enum.Font.GothamBold, {
+        Size = UDim2.fromScale(1, 1),
+        TextXAlignment = Enum.TextXAlignment.Center,
+        ZIndex = 4,
+    })
+
+    local loadCallback = dashboardConfig.OnLoad or dashboardConfig.Callback
+    local loadButton = button(gameCard, dashboardConfig.ButtonText or "LOAD SCRIPT", {
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -17, 0.5, 0),
+        Size = UDim2.fromOffset(148, 38),
+        BackgroundColor3 = Color3.fromRGB(36, 49, 79),
+        TextColor3 = Color3.fromRGB(224, 232, 255),
+        TextSize = 10,
+        Font = Enum.Font.GothamBold,
+        ZIndex = 4,
+    })
+    addCorner(loadButton, 8)
+    addStroke(loadButton, C.accent, 0.35)
+    self:_Connect(loadButton.MouseEnter, function()
+        self:_Tween(loadButton, {BackgroundColor3 = Color3.fromRGB(51, 68, 109)}, 0.12)
+    end)
+    self:_Connect(loadButton.MouseLeave, function()
+        self:_Tween(loadButton, {BackgroundColor3 = Color3.fromRGB(36, 49, 79)}, 0.12)
+    end)
+    self:_Connect(loadButton.MouseButton1Click, function()
+        if type(loadCallback) == "function" then
+            self:_Call(loadCallback, self)
+        else
+            self:Notify({
+                Title = "No action configured",
+                Content = "Set Dashboard.OnLoad in CreateWindow to connect this button.",
+                Duration = 3,
+            })
+        end
+    end)
+
+    local community = self.Config.Community or dashboardConfig.Community or {}
+    if #community > 0 then
+        label(scroll, "↗  COMMUNITY", 10, C.muted, Enum.Font.GothamBold, {
+            Position = UDim2.fromOffset(2, 291),
+            Size = UDim2.new(1, -4, 0, 18),
+            ZIndex = 2,
+        })
+
+        local count = math.min(#community, 2)
+        for index = 1, count do
+            local item = community[index]
+            local isRight = index == 2
+            local card = make("Frame", {
+                Name = "CommunityCard",
+                Position = isRight and UDim2.new(0.5, 6, 0, 316) or UDim2.fromOffset(0, 316),
+                Size = UDim2.new(0.5, -6, 0, 132),
+                BackgroundColor3 = item.Accent and Color3.fromRGB(49, 43, 111) or Color3.fromRGB(38, 48, 96),
+                BorderSizePixel = 0,
+                ZIndex = 2,
+            }, scroll)
+            addCorner(card, 12)
+            addGradient(card,
+                item.Accent and Color3.fromRGB(95, 72, 191) or Color3.fromRGB(90, 112, 220),
+                item.Accent and Color3.fromRGB(56, 35, 112) or Color3.fromRGB(52, 62, 153),
+                25
+            )
+            addStroke(card, Color3.fromRGB(135, 148, 255), 0.7)
+
+            label(card, tostring(item.Icon or "◈"), 24, Color3.new(1, 1, 1), Enum.Font.GothamBold, {
+                Position = UDim2.fromOffset(15, 13),
+                Size = UDim2.fromOffset(34, 34),
+                ZIndex = 3,
+            })
+            label(card, item.Title or "Community", 14, Color3.new(1, 1, 1), Enum.Font.GothamBold, {
+                Position = UDim2.fromOffset(55, 13),
+                Size = UDim2.new(1, -68, 0, 22),
+                ZIndex = 3,
+            })
+            label(card, item.Description or "", 9, Color3.fromRGB(224, 228, 255), Enum.Font.Gotham, {
+                Position = UDim2.fromOffset(16, 53),
+                Size = UDim2.new(1, -32, 0, 25),
+                TextWrapped = true,
+                TextYAlignment = Enum.TextYAlignment.Top,
+                ZIndex = 3,
+            })
+
+            local action = button(card, item.ButtonText or "OPEN", {
+                Position = UDim2.fromOffset(15, 90),
+                Size = UDim2.fromOffset(124, 29),
+                BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+                BackgroundTransparency = 0.82,
+                TextColor3 = Color3.new(1, 1, 1),
+                TextSize = 9,
+                Font = Enum.Font.GothamBold,
+                ZIndex = 4,
+            })
+            addCorner(action, 15)
+            self:_Connect(action.MouseButton1Click, function()
+                self:_Call(item.Callback, self, item)
+            end)
+        end
+    end
+
+    scroll.CanvasSize = UDim2.new(0, 0, 0, #community > 0 and 462 or 286)
+    return tab
+end
+
+function WindowMethods:_BuildSupportedGames()
+    local tab = self:CreateTab({
+        Name = "Supported Games",
+        Icon = "▦",
+        Group = "LIBRARY",
+        Description = "Games and experiences supported by this script.",
+    })
+
+    local section = tab:CreateSection("GAME LIBRARY")
+    local games = self.Config.SupportedGames or {}
+
+    if #games == 0 then
+        section:CreateParagraph({
+            Title = "No games added yet",
+            Content = "Pass a SupportedGames array to CreateWindow to populate this page.",
+        })
+    else
+        for _, gameItem in ipairs(games) do
+            local item = gameItem
+            section:CreateButton({
+                Name = item.Name or "Supported game",
+                Description = item.Description or "Supported experience",
+                ButtonText = item.ButtonText or "SELECT",
+                Callback = function()
+                    if type(item.Callback) == "function" then
+                        self:_Call(item.Callback, self, item)
+                    else
+                        self:Notify({
+                            Title = item.Name or "Game selected",
+                            Content = "No callback was configured for this game.",
+                        })
+                    end
+                end,
+            })
+        end
+    end
+
+    return tab
+end
+
+function WindowMethods:_BuildSettings()
+    local tab = self:CreateTab({
+        Name = "Settings",
+        Icon = "⚙",
+        Group = "TOOLS",
+        Description = "Customize the interface and window behaviour.",
+    })
+
+    local interface = tab:CreateSection("INTERFACE")
+    interface:CreateKeybind({
+        Name = "Toggle window",
+        Description = "Choose the key used to show or hide Cosmos.",
+        Default = self.ToggleKey,
+        Callback = function(keyCode)
+            self.ToggleKey = keyCode
+            self:Notify({
+                Title = "Toggle key updated",
+                Content = "Cosmos now opens with " .. tostring(keyCode.Name) .. ".",
+                Duration = 2.5,
+            })
+        end,
+    })
+
+    interface:CreateToggle({
+        Name = "Ambient background",
+        Description = "Show the subtle background particles.",
+        Default = true,
+        Callback = function(enabled)
+            if self.Ambient then self.Ambient.Visible = enabled end
+        end,
+    })
+
+    interface:CreateButton({
+        Name = "Center window",
+        Description = "Move the interface back to the middle of the screen.",
+        ButtonText = "CENTER",
+        Callback = function()
+            self.Root.Position = UDim2.fromScale(0.5, 0.5)
+        end,
+    })
+
+    local about = tab:CreateSection("ABOUT COSMOS")
+    about:CreateParagraph({
+        Title = "Cosmos UI  " .. Cosmos.Version,
+        Content = "Executor-aware UI framework. Potassium uses UNC gethui and getgenv when available; the visible controls use Roblox UI instances.",
+    })
+
+    return tab
+end
+
+function WindowMethods:_BuildDefaultTabs()
+    self:_BuildDashboard()
+    self:_BuildSupportedGames()
+    self:_BuildSettings()
+    self:SelectTab("Dashboard")
 end
 
 function WindowMethods:SelectTab(tabOrName)
@@ -527,6 +996,16 @@ function WindowMethods:SetTitle(title, subtitle)
     if self.Destroyed then return end
     if title ~= nil then self.TitleLabel.Text = tostring(title) end
     if subtitle ~= nil then self.SubtitleLabel.Text = tostring(subtitle) end
+end
+
+function WindowMethods:GetEnvironment()
+    return {
+        Executor = Cosmos.Environment.Executor,
+        IsPotassium = Cosmos.Environment.IsPotassium,
+        HasGetHui = Cosmos.Environment.HasGetHui,
+        HasGetGenv = Cosmos.Environment.HasGetGenv,
+        HasDrawing = Cosmos.Environment.HasDrawing,
+    }
 end
 
 function WindowMethods:SetVisible(visible)
@@ -687,6 +1166,12 @@ function WindowMethods:Destroy()
     end
     table.clear(self.Connections)
     if self.Gui then self.Gui:Destroy() end
+
+    if self.SharedWindows and self.SharedKey then
+        if self.SharedWindows[self.SharedKey] == self then
+            self.SharedWindows[self.SharedKey] = nil
+        end
+    end
 end
 
 function TabMethods:_DefaultSection()
@@ -1109,16 +1594,36 @@ function SectionMethods:CreateDivider()
 end
 
 function Cosmos:CreateWindow(configuration)
+    local config = configuration or {}
+    local sharedEnvironment = Cosmos.Environment.SharedEnvironment
+    local sharedWindows = nil
+    local sharedKey = tostring(config.Id or config.Title or "Cosmos")
+
+    if sharedEnvironment then
+        sharedEnvironment.__COSMOS_WINDOWS = sharedEnvironment.__COSMOS_WINDOWS or {}
+        sharedWindows = sharedEnvironment.__COSMOS_WINDOWS
+
+        local previous = sharedWindows[sharedKey]
+        if previous and type(previous.Destroy) == "function" then
+            pcall(function() previous:Destroy() end)
+        end
+    end
+
     local window = setmetatable({
-        Config = configuration or {},
+        Config = config,
         Services = services(),
         Connections = {},
         Tabs = {},
         SelectedTab = nil,
         OpenDropdown = nil,
+        SharedWindows = sharedWindows,
+        SharedKey = sharedKey,
         Destroyed = false,
     }, WindowMethods)
+
     window:_Build()
+
+    if sharedWindows then sharedWindows[sharedKey] = window end
     return window
 end
 
