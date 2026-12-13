@@ -104,13 +104,29 @@ function Glass:Panel(parent, configuration)
     local shine = Util.Create("Frame", {
         Name = "GlassTopHighlight",
         Position = UDim2.fromOffset(1, 1),
-        Size = UDim2.new(1, -2, 0, config.HighlightHeight or 1),
+        Size = UDim2.new(1, -4, 0, config.HighlightHeight or 2),
         BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-        BackgroundTransparency = config.HighlightTransparency or 0.88,
+        BackgroundTransparency = config.HighlightTransparency or 0.82,
         BorderSizePixel = 0,
         ZIndex = zIndex + 1,
     }, panel)
     Util.Corner(shine, radius)
+
+    local innerEdge = Util.Create("Frame", {
+        Name = "GlassInnerEdge",
+        Position = UDim2.fromOffset(1, 1),
+        Size = UDim2.new(1, -2, 1, -2),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ZIndex = zIndex + 2,
+    }, panel)
+    Util.Corner(innerEdge, math.max(1, radius - 1))
+    local innerBorder = Util.Stroke(
+        innerEdge,
+        config.InnerBorderColor or Color3.fromRGB(190, 196, 255),
+        config.InnerBorderTransparency or 0.94,
+        0.75
+    )
 
     panel:SetAttribute("CosmosGlass", true)
     panel:SetAttribute("CosmosBaseTransparency", transparency)
@@ -121,6 +137,7 @@ function Glass:Panel(parent, configuration)
     return panel, {
         Border = border,
         Shine = shine,
+        InnerBorder = innerBorder,
         Shadow = shadow,
     }
 end
