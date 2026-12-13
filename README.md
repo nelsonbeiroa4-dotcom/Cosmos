@@ -1,4 +1,4 @@
-# Cosmos UI 0.4.1
+# Cosmos UI 0.5.0
 
 Cosmos is a modular Roblox/Luau UI library with a glass-focused dashboard, grouped sidebar navigation, vector outline icons, reusable controls, notifications, dialogs, command search and configurable themes.
 
@@ -8,7 +8,7 @@ Use the distribution entry point. Do not execute src/Cosmos.lua directly with lo
 
 ~~~lua
 local Cosmos = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/dist/Cosmos.lua?v=0.4.1"
+    "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/dist/Cosmos.lua?v=0.5.0"
 ))()
 ~~~
 
