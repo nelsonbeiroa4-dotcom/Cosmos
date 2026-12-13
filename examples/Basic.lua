@@ -1,8 +1,8 @@
--- Cosmos UI v0.2.0
+-- Cosmos UI v0.3.0
 -- Potassium-first example using the raw GitHub loader.
 
 local Cosmos = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/src/Cosmos.lua"
+    "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/src/Cosmos.lua?v=0.3.0"
 ))()
 
 local Window
@@ -20,7 +20,7 @@ end
 Window = Cosmos:CreateWindow({
     Title = "COSMOS",
     Subtitle = "FLING THINGS AND PEOPLE",
-    Size = UDim2.fromOffset(940, 630),
+    Size = UDim2.fromOffset(760, 620),
     ToggleKey = Enum.KeyCode.RightControl,
 
     HeaderActions = {
@@ -168,11 +168,9 @@ Actions:CreateButton({
     end,
 })
 
-Main:Select()
-
 local environment = Window:GetEnvironment()
 Window:Notify({
-    Title = "Cosmos 0.2.0",
+    Title = "Cosmos 0.3.0",
     Content = "Executor: " .. tostring(environment.Executor),
     Duration = 4,
 })
