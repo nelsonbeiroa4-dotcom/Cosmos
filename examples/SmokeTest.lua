@@ -1,7 +1,7 @@
--- Cosmos UI v0.2.0 runtime smoke test
+-- Cosmos UI v0.3.0 runtime smoke test
 -- Run this inside a live Potassium client.
 
-local URL = "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/src/Cosmos.lua"
+local URL = "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/src/Cosmos.lua?v=0.3.0"
 
 local ok, Cosmos = pcall(function()
     local source = game:HttpGet(URL)
@@ -22,7 +22,7 @@ end
 local window = Cosmos:CreateWindow({
     Title = "COSMOS POTASSIUM TEST",
     Subtitle = "RUNTIME SMOKE TEST",
-    Size = UDim2.fromOffset(940, 630),
+    Size = UDim2.fromOffset(760, 620),
     HeaderActions = {
         {Name = "Smoke test", Icon = "✓", Width = 120},
     },
