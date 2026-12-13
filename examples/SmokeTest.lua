@@ -1,4 +1,4 @@
--- Cosmos UI v0.4.1 runtime smoke test
+-- Cosmos UI v0.5.0 runtime smoke test
 -- Run inside a live Potassium client.
 
 local URL = "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/dist/Cosmos.lua?v=0.5.0"
