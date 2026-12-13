@@ -56,7 +56,7 @@ function Blur:Set(amount, enabled)
 end
 
 function Blur:Enable()
-    self:Set(self.Size > 0 and self.Size or 8, true)
+    self:Set(self.Size, true)
 end
 
 function Blur:Disable()
