@@ -193,7 +193,24 @@ function Window:_Build()
     self.Context.Search = self.Search
 
     self.Store = Store.new(self.Config.Id or self.Config.Title or "Cosmos", self.Config.DefaultConfig or {})
-    self.Store:Load()
+    local storedConfigLoaded = self.Store:Load()
+
+    if storedConfigLoaded then
+        local storedTheme = self.Store:Get("theme")
+        if type(storedTheme) == "string" then
+            self:SetTheme(storedTheme)
+        end
+
+        local storedBlur = self.Store:Get("blur")
+        if storedBlur ~= nil then
+            self.Context.Blur:Set(tonumber(storedBlur) or 0, self.Config.BlurEnabled ~= false)
+        end
+
+        local storedKey = self.Store:Get("toggleKey")
+        if type(storedKey) == "string" and Enum.KeyCode[storedKey] then
+            self:SetToggleKey(Enum.KeyCode[storedKey])
+        end
+    end
 
     self:_BindWindow()
     self:_BuildDefaultPages()
