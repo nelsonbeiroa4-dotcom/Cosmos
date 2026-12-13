@@ -190,7 +190,7 @@ function WindowMethods:AddHeaderAction(configuration, order)
     local icon = config.Icon and (tostring(config.Icon) .. "  ") or ""
     local width = tonumber(config.Width) or math.clamp(48 + (#title * 6), 88, 190)
 
-    local control = button(self.HeaderActions, icon .. title, {
+    local control = button(self.HeaderActions, "", {
         Size = UDim2.fromOffset(width, 31),
         BackgroundColor3 = config.Accent and C.accent or C.raised,
         TextColor3 = config.Accent and Color3.new(1, 1, 1) or C.text,
@@ -200,6 +200,29 @@ function WindowMethods:AddHeaderAction(configuration, order)
     })
     addCorner(control, 16)
     addStroke(control, config.Accent and C.accent2 or C.border, 0.35)
+
+    if config.Image then
+        local image = make("ImageLabel", {
+            Position = UDim2.fromOffset(8, 4),
+            Size = UDim2.fromOffset(23, 23),
+            BackgroundTransparency = 1,
+            Image = tostring(config.Image),
+            ScaleType = Enum.ScaleType.Crop,
+        }, control)
+        addCorner(image, 12)
+    elseif icon ~= "" then
+        label(control, tostring(config.Icon), 13, config.Accent and Color3.new(1, 1, 1) or C.muted, Enum.Font.GothamBold, {
+            Position = UDim2.fromOffset(9, 0),
+            Size = UDim2.fromOffset(21, 31),
+            TextXAlignment = Enum.TextXAlignment.Center,
+        })
+    end
+
+    label(control, title, 10, config.Accent and Color3.new(1, 1, 1) or C.text, Enum.Font.GothamSemibold, {
+        Position = UDim2.fromOffset((config.Image or icon ~= "") and 35 or 12, 0),
+        Size = UDim2.new(1, -((config.Image or icon ~= "") and 42 or 20), 1, 0),
+        TextTruncate = Enum.TextTruncate.AtEnd,
+    })
 
     self:_Connect(control.MouseEnter, function()
         self:_Tween(control, {
@@ -245,7 +268,7 @@ function WindowMethods:_Build()
         Size = self.Config.Size or (function()
             local camera = self.Services.Workspace.CurrentCamera
             local viewport = camera and camera.ViewportSize or Vector2.new(1280, 720)
-            local width = math.max(360, math.min(760, viewport.X - 32))
+            local width = math.max(360, math.min(740, viewport.X - 32))
             local height = math.max(440, math.min(620, viewport.Y - 40))
             return UDim2.fromOffset(width, height)
         end)(),
@@ -712,20 +735,28 @@ function WindowMethods:_BuildDashboard()
         ZIndex = 3,
     })
 
-    label(profile, os.date("%H:%M"), 23, C.text, Enum.Font.GothamBold, {
+    local timeLabel = label(profile, os.date("%H:%M"), 23, C.text, Enum.Font.GothamBold, {
         AnchorPoint = Vector2.new(1, 0),
         Position = UDim2.new(1, -20, 0, 18),
         Size = UDim2.new(0, 150, 0, 28),
         TextXAlignment = Enum.TextXAlignment.Right,
         ZIndex = 3,
     })
-    label(profile, os.date("%A, %d %B"), 10, C.muted, Enum.Font.Gotham, {
+    local dateLabel = label(profile, os.date("%A, %d %B"), 10, C.muted, Enum.Font.Gotham, {
         AnchorPoint = Vector2.new(1, 0),
         Position = UDim2.new(1, -20, 0, 51),
         Size = UDim2.new(0, 190, 0, 18),
         TextXAlignment = Enum.TextXAlignment.Right,
         ZIndex = 3,
     })
+
+    task.spawn(function()
+        while timeLabel.Parent and not self.Destroyed do
+            timeLabel.Text = os.date("%H:%M")
+            dateLabel.Text = os.date("%A, %d %B")
+            task.wait(1)
+        end
+    end)
 
     label(scroll, "⌖  THIS SERVER", 10, C.muted, Enum.Font.GothamBold, {
         Position = UDim2.fromOffset(2, 119),
@@ -795,19 +826,19 @@ function WindowMethods:_BuildDashboard()
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -17, 0.5, 0),
         Size = UDim2.fromOffset(148, 38),
-        BackgroundColor3 = Color3.fromRGB(36, 49, 79),
-        TextColor3 = Color3.fromRGB(224, 232, 255),
+        BackgroundColor3 = Color3.fromRGB(35, 22, 31),
+        TextColor3 = Color3.fromRGB(255, 216, 226),
         TextSize = 10,
         Font = Enum.Font.GothamBold,
         ZIndex = 4,
     })
     addCorner(loadButton, 8)
-    addStroke(loadButton, C.accent, 0.35)
+    addStroke(loadButton, Color3.fromRGB(190, 49, 82), 0.22)
     self:_Connect(loadButton.MouseEnter, function()
-        self:_Tween(loadButton, {BackgroundColor3 = Color3.fromRGB(51, 68, 109)}, 0.12)
+        self:_Tween(loadButton, {BackgroundColor3 = Color3.fromRGB(69, 32, 48)}, 0.12)
     end)
     self:_Connect(loadButton.MouseLeave, function()
-        self:_Tween(loadButton, {BackgroundColor3 = Color3.fromRGB(36, 49, 79)}, 0.12)
+        self:_Tween(loadButton, {BackgroundColor3 = Color3.fromRGB(35, 22, 31)}, 0.12)
     end)
     self:_Connect(loadButton.MouseButton1Click, function()
         if type(loadCallback) == "function" then
