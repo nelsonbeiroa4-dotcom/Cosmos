@@ -1,13 +1,13 @@
 --[[
     COSMOS UI Library
-    Version: 0.2.0
+    Version: 0.3.0
     Lightweight Roblox/Luau UI framework.
     Uses standard Roblox UI/Input APIs; gethui() is an optional parent fallback only.
 ]]
 
 local Cosmos = {}
 Cosmos.__index = Cosmos
-Cosmos.Version = "0.2.0"
+Cosmos.Version = "0.3.0"
 
 local function detectEnvironment()
     local executorName = "Unknown"
@@ -245,8 +245,8 @@ function WindowMethods:_Build()
         Size = self.Config.Size or (function()
             local camera = self.Services.Workspace.CurrentCamera
             local viewport = camera and camera.ViewportSize or Vector2.new(1280, 720)
-            local width = math.max(340, math.min(1020, viewport.X - 40))
-            local height = math.max(420, math.min(690, viewport.Y - 40))
+            local width = math.max(360, math.min(760, viewport.X - 32))
+            local height = math.max(440, math.min(620, viewport.Y - 40))
             return UDim2.fromOffset(width, height)
         end)(),
         BackgroundColor3 = C.bg,
@@ -282,17 +282,19 @@ function WindowMethods:_Build()
 
     self.TitleLabel = label(top, self.Config.Title or "COSMOS", 17, C.text, Enum.Font.GothamBold, {
         Position = UDim2.fromOffset(61, 8),
-        Size = UDim2.new(0, 170, 0, 23),
+        Size = UDim2.new(0, 92, 0, 23),
+        TextTruncate = Enum.TextTruncate.AtEnd,
     })
-    self.SubtitleLabel = label(top, self.Config.Subtitle or "ROBLOX UI LIBRARY", 9, C.muted, Enum.Font.GothamBold, {
+    self.SubtitleLabel = label(top, self.Config.Subtitle or "ROBLOX UI LIBRARY", 8, C.muted, Enum.Font.GothamBold, {
         Position = UDim2.fromOffset(62, 31),
-        Size = UDim2.new(0, 170, 0, 13),
+        Size = UDim2.new(0, 96, 0, 13),
+        TextTruncate = Enum.TextTruncate.AtEnd,
     })
 
     local actionHolder = make("Frame", {
         Name = "HeaderActions",
-        Position = UDim2.fromOffset(245, 11),
-        Size = UDim2.new(1, -455, 0, 42),
+        Position = UDim2.fromOffset(166, 11),
+        Size = UDim2.new(1, -270, 0, 42),
         BackgroundTransparency = 1,
     }, top)
     self.HeaderActions = actionHolder
@@ -308,20 +310,6 @@ function WindowMethods:_Build()
         self:AddHeaderAction(action, index)
     end
 
-    local chip = make("Frame", {
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -86, 0.5, 0),
-        Size = UDim2.fromOffset(90, 27),
-        BackgroundColor3 = C.raised,
-        BorderSizePixel = 0,
-    }, top)
-    addCorner(chip, 14)
-    addStroke(chip, C.border, 0.25)
-    label(chip, "COSMOS  " .. Cosmos.Version, 9, C.muted, Enum.Font.GothamBold, {
-        Size = UDim2.fromScale(1, 1),
-        TextXAlignment = Enum.TextXAlignment.Center,
-    })
-
     local hide = button(top, "—", {
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -48, 0.5, 0),
@@ -329,6 +317,14 @@ function WindowMethods:_Build()
         BackgroundTransparency = 1,
         TextColor3 = C.muted,
         TextSize = 18,
+    })
+    local maximize = button(top, "□", {
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -78, 0.5, 0),
+        Size = UDim2.fromOffset(26, 28),
+        BackgroundTransparency = 1,
+        TextColor3 = C.muted,
+        TextSize = 14,
     })
     local close = button(top, "×", {
         AnchorPoint = Vector2.new(1, 0.5),
@@ -389,20 +385,38 @@ function WindowMethods:_Build()
     }, sidebar)
     addCorner(footer, 9)
     addStroke(footer, C.border, 0.45)
+    local localPlayer = self.Services.Players.LocalPlayer
+    local footerAvatar = make("ImageLabel", {
+        Position = UDim2.fromOffset(7, 7),
+        Size = UDim2.fromOffset(36, 36),
+        BackgroundColor3 = C.raised,
+        BorderSizePixel = 0,
+        Image = localPlayer
+            and ("rbxthumb://type=AvatarHeadShot&id=" .. tostring(localPlayer.UserId) .. "&w=100&h=100")
+            or "",
+        ScaleType = Enum.ScaleType.Crop,
+    }, footer)
+    addCorner(footerAvatar, 18)
+    addStroke(footerAvatar, C.accent, 0.35)
+
     local dot = make("Frame", {
-        Position = UDim2.fromOffset(11, 12),
-        Size = UDim2.fromOffset(8, 8),
+        AnchorPoint = Vector2.new(1, 1),
+        Position = UDim2.new(0, 42, 1, -4),
+        Size = UDim2.fromOffset(9, 9),
         BackgroundColor3 = C.success,
         BorderSizePixel = 0,
     }, footer)
     addCorner(dot, 5)
-    label(footer, Cosmos.Environment.IsPotassium and "POTASSIUM" or "READY", 9, C.success, Enum.Font.GothamBold, {
-        Position = UDim2.fromOffset(27, 7),
-        Size = UDim2.new(1, -36, 0, 13),
+
+    label(footer, localPlayer and localPlayer.DisplayName or "Player", 10, C.text, Enum.Font.GothamSemibold, {
+        Position = UDim2.fromOffset(51, 7),
+        Size = UDim2.new(1, -58, 0, 16),
+        TextTruncate = Enum.TextTruncate.AtEnd,
     })
-    label(footer, "Cosmos UI  ·  " .. Cosmos.Version, 9, C.muted, Enum.Font.Gotham, {
-        Position = UDim2.fromOffset(27, 22),
-        Size = UDim2.new(1, -36, 0, 12),
+    label(footer, (localPlayer and ("@" .. localPlayer.Name) or "Cosmos user") .. "  ·  " .. Cosmos.Version, 8, C.muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(51, 24),
+        Size = UDim2.new(1, -58, 0, 13),
+        TextTruncate = Enum.TextTruncate.AtEnd,
     })
 
     local content = make("Frame", {
@@ -468,7 +482,20 @@ function WindowMethods:_Build()
         HorizontalAlignment = Enum.HorizontalAlignment.Right,
     }, notifications)
 
+    self.NormalSize = root.Size
+    self.Maximized = false
+
     self:_Connect(hide.MouseButton1Click, function() self:Toggle() end)
+    self:_Connect(maximize.MouseButton1Click, function()
+        self.Maximized = not self.Maximized
+        if self.Maximized then
+            root.Size = UDim2.new(1, -24, 1, -24)
+            maximize.Text = "▣"
+        else
+            root.Size = self.NormalSize
+            maximize.Text = "□"
+        end
+    end)
     self:_Connect(close.MouseButton1Click, function() self:Destroy() end)
 
     self:_Connect(top.InputBegan, function(input)
