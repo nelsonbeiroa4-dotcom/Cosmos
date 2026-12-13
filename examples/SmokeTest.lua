@@ -1,7 +1,7 @@
 -- Cosmos UI v0.4.1 runtime smoke test
 -- Run inside a live Potassium client.
 
-local URL = "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/dist/Cosmos.lua?v=0.4.1"
+local URL = "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/dist/Cosmos.lua?v=0.5.0"
 
 local ok, Cosmos = pcall(function()
     local source = game:HttpGet(URL)
@@ -14,10 +14,10 @@ end)
 
 assert(ok, "Cosmos load failed: " .. tostring(Cosmos))
 assert(type(Cosmos) == "table", "Cosmos did not return a library table")
-assert(Cosmos.Version == "0.4.1", "Unexpected Cosmos version")
+assert(Cosmos.Version == "0.5.0", "Unexpected Cosmos version")
 assert(type(Cosmos.CreateWindow) == "function", "Missing CreateWindow")
 
-for _, icon in ipairs({"users", "settings", "images", "flag", "circle-help", "gamepad-2"}) do
+for _, icon in ipairs({"users", "settings", "images", "flag", "circle-help", "gamepad-2", "orbit"}) do
     assert(Cosmos.Icon:Has(icon), "Missing vector icon: " .. icon)
 end
 
