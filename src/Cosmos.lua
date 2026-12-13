@@ -1054,7 +1054,7 @@ function SectionMethods:CreateKeybind(configuration)
         if control.Listening then
             if input.UserInputType == Enum.UserInputType.Keyboard then
                 control.Listening = false
-                control:SetValue(input.KeyCode)
+                control:SetValue(input.KeyCode, true)
                 keyButton.TextColor3 = C.accent2
             end
             return
