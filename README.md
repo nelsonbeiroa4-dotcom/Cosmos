@@ -1,8 +1,8 @@
 # Cosmos UI
 
-**Cosmos UI 0.2.0** is a modular Roblox/Luau interface library built around a dark game-hub dashboard: compact top-bar action pills, grouped sidebar navigation, a player card, a current-game card, community cards and a purple-blue ambient background.
+**Cosmos UI 0.3.0** is a modular Roblox/Luau interface library built around a dark game-hub dashboard: compact top-bar action pills, grouped sidebar navigation, a player card, a current-game card, community cards and a purple-blue ambient background.
 
-The layout takes inspiration from modern Roblox game hubs while keeping its own branding and API.
+The layout follows the supplied Nely Hub reference more closely while keeping Cosmos branding and API.
 
 ## Version 0.2.0
 
@@ -18,7 +18,7 @@ The layout takes inspiration from modern Roblox game hubs while keeping its own 
 
 ~~~lua
 local Cosmos = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/src/Cosmos.lua"
+    "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/src/Cosmos.lua?v=0.3.0"
 ))()
 ~~~
 
