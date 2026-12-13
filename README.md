@@ -1,25 +1,20 @@
 # Cosmos UI
 
-A modular Roblox/Luau UI library with a dark dashboard aesthetic, soft blue-violet accents, sidebar navigation and compact control cards.
+**Cosmos UI 0.2.0** is a modular Roblox/Luau interface library built around a dark game-hub dashboard: compact top-bar action pills, grouped sidebar navigation, a player card, a current-game card, community cards and a purple-blue ambient background.
 
-Cosmos is inspired by the overall layout language of modern Roblox hubs, but uses its own name, visual identity and implementation.
+The layout takes inspiration from modern Roblox game hubs while keeping its own branding and API.
 
-## Current status
+## Version 0.2.0
 
-**Version:** 0.1.0 — initial public foundation.
+- Rebuilt the first page to use a real dashboard layout instead of placeholder paragraphs.
+- Added the Nely-style structure: top-bar pills, grouped navigation, profile/session card, current-server card and optional community cards.
+- Added built-in Dashboard, Supported Games and Settings pages.
+- Added a larger responsive window and more atmospheric background.
+- Added a Potassium-first UNC compatibility layer: gethui() is preferred for the GUI parent; getgenv() stores the active window registry to prevent duplicate windows after re-execution.
+- Added optional executor detection and Window:GetEnvironment() diagnostics.
+- Kept visible controls on standard Roblox UI instances and input services; no Drawing or hook dependency is required.
 
-The first version includes:
-- Draggable window with show/hide hotkey.
-- Sidebar tabs and scrollable pages.
-- Sections, labels and paragraphs.
-- Buttons, toggles, sliders, dropdowns, text inputs and keybinds.
-- Toast notifications.
-- Control setters and cleanup through Window:Destroy().
-- Standard Roblox UI services, with optional gethui() parenting.
-
-This is an initial implementation, not a claim of verified compatibility with every executor. It needs real client testing on Potassium and other targets before compatibility can be marked as confirmed.
-
-## Load
+## Quick load
 
 ~~~lua
 local Cosmos = loadstring(game:HttpGet(
@@ -27,46 +22,74 @@ local Cosmos = loadstring(game:HttpGet(
 ))()
 ~~~
 
-## Quick example
+## Basic setup
 
 ~~~lua
 local Window = Cosmos:CreateWindow({
     Title = "COSMOS",
     Subtitle = "MY SCRIPT",
-    Size = UDim2.fromOffset(780, 520),
     ToggleKey = Enum.KeyCode.RightControl,
+
+    HeaderActions = {
+        {Name = "Current game", Icon = "◈", Width = 150},
+        {Name = "Discord", Icon = "●", Width = 100, Accent = true},
+    },
+
+    Dashboard = {
+        GameName = "My Roblox game",
+        Description = "Current server",
+        Status = "SUPPORTED",
+        OnLoad = function(window)
+            window:Notify({
+                Title = "Loaded",
+                Content = "Your script action ran.",
+            })
+        end,
+    },
+
+    Community = {
+        {
+            Icon = "●",
+            Title = "Discord",
+            Description = "News, updates and support.",
+            ButtonText = "JOIN SERVER",
+            Callback = function(window)
+                window:Notify({Title = "Discord", Content = "Configure your invite action here."})
+            end,
+        },
+    },
 })
 
 local Main = Window:CreateTab({
     Name = "Main",
     Icon = "⌂",
-    Description = "Main script options.",
+    Group = "CUSTOM",
+    Description = "Your script controls.",
 })
 
-local Section = Main:CreateSection("PLAYER")
-Main:Select()
-
-Section:CreateToggle({
+local Player = Main:CreateSection("PLAYER")
+Player:CreateToggle({
     Name = "Example toggle",
     Default = false,
-    Callback = function(value)
-        print("Enabled:", value)
+    Callback = function(enabled)
+        print(enabled)
     end,
 })
 
-Section:CreateButton({
-    Name = "Example action",
-    ButtonText = "RUN",
-    Callback = function()
-        Window:Notify({
-            Title = "Cosmos",
-            Content = "Button clicked.",
-        })
-    end,
-})
+Main:Select()
 ~~~
 
-A full example is available in **examples/Basic.lua**. API details are in **docs/API.md**.
+The full runnable sample is in **examples/Basic.lua**. The runtime smoke test is in **examples/SmokeTest.lua**. API details are in **docs/API.md**.
+
+## Default navigation
+
+Cosmos creates these pages automatically:
+
+- **Overview:** Dashboard.
+- **Library:** Supported Games.
+- **Tools:** Settings.
+
+The Supported Games page is populated from the SupportedGames option. Add script-specific tabs with Window:CreateTab().
 
 ## Repository layout
 
@@ -84,15 +107,11 @@ Cosmos/
 └── README.md
 ~~~
 
-## Compatibility approach
+## Potassium compatibility
 
-Cosmos does not depend on executor-only drawing, hook, filesystem or environment functions for its UI. It uses standard Roblox instances and services. gethui() is optional and is only tried as a possible parent for the ScreenGui; CoreGui and PlayerGui are fallback candidates.
+Potassium documents UNC support and exposes gethui() and getgenv(). Cosmos prefers gethui() for the ScreenGui parent and uses getgenv() only for its window registry. The library does not use Drawing, hooks, getconnections() or filesystem APIs for rendering its interface.
 
-See **docs/COMPATIBILITY.md** for what has and has not been verified.
-
-## Development
-
-The canonical source is **src/Cosmos.lua**. Keep changes modular, test the controls in a live client and update the version/changelog when publishing a release.
+This is a Potassium-first implementation, not a claim that the current build has already been executed inside your Potassium client. The target still needs the supplied smoke test and manual input checks to be confirmed.
 
 ## License
 
