@@ -629,7 +629,7 @@ function WindowMethods:CreateTab(configuration, icon)
         pageDescription.Visible = false
     end
 
-    local scrollY = config.FreeLayout and (config.Kicker and 40 or 58) or 76
+    local scrollY = config.FreeLayout and (config.Kicker and 55 or 58) or 76
     local scroll = make("ScrollingFrame", {
         Name = "PageContent",
         Position = UDim2.fromOffset(20, scrollY),
@@ -716,6 +716,16 @@ function WindowMethods:_BuildDashboard()
     }, profile)
     addCorner(profileAvatar, 36)
     addStroke(profileAvatar, C.accent, 0.35)
+    local profileStatus = make("Frame", {
+        AnchorPoint = Vector2.new(1, 1),
+        Position = UDim2.new(0, 91, 1, -16),
+        Size = UDim2.fromOffset(13, 13),
+        BackgroundColor3 = C.success,
+        BorderSizePixel = 0,
+        ZIndex = 5,
+    }, profile)
+    addCorner(profileStatus, 7)
+    addStroke(profileStatus, C.surface, 0, 2)
 
     local hour = tonumber(os.date("%H")) or 12
     local greeting = profileConfig.Greeting or (hour < 12 and "Good morning," or (hour < 18 and "Good afternoon," or "Good evening,"))
@@ -798,12 +808,14 @@ function WindowMethods:_BuildDashboard()
 
     label(gameCard, dashboardConfig.GameName or "Current experience", 17, C.text, Enum.Font.GothamBold, {
         Position = UDim2.fromOffset(128, 27),
-        Size = UDim2.new(1, -330, 0, 27),
+        Size = UDim2.new(1, -300, 0, 27),
+        TextTruncate = Enum.TextTruncate.AtEnd,
         ZIndex = 3,
     })
     label(gameCard, dashboardConfig.Description or ("Place ID  ·  " .. tostring(game.PlaceId)), 10, C.muted, Enum.Font.Gotham, {
         Position = UDim2.fromOffset(129, 58),
-        Size = UDim2.new(1, -330, 0, 20),
+        Size = UDim2.new(1, -300, 0, 20),
+        TextTruncate = Enum.TextTruncate.AtEnd,
         ZIndex = 3,
     })
 
@@ -867,7 +879,7 @@ function WindowMethods:_BuildDashboard()
             local card = make("Frame", {
                 Name = "CommunityCard",
                 Position = isRight and UDim2.new(0.5, 6, 0, 316) or UDim2.fromOffset(0, 316),
-                Size = UDim2.new(0.5, -6, 0, 132),
+                Size = UDim2.new(0.5, -6, 0, 148),
                 BackgroundColor3 = item.Accent and Color3.fromRGB(49, 43, 111) or Color3.fromRGB(38, 48, 96),
                 BorderSizePixel = 0,
                 ZIndex = 2,
@@ -899,7 +911,7 @@ function WindowMethods:_BuildDashboard()
             })
 
             local action = button(card, item.ButtonText or "OPEN", {
-                Position = UDim2.fromOffset(15, 90),
+                Position = UDim2.fromOffset(15, 104),
                 Size = UDim2.fromOffset(124, 29),
                 BackgroundColor3 = Color3.fromRGB(255, 255, 255),
                 BackgroundTransparency = 0.82,
@@ -915,7 +927,7 @@ function WindowMethods:_BuildDashboard()
         end
     end
 
-    scroll.CanvasSize = UDim2.new(0, 0, 0, #community > 0 and 462 or 286)
+    scroll.CanvasSize = UDim2.new(0, 0, 0, #community > 0 and 480 or 286)
     return tab
 end
 
