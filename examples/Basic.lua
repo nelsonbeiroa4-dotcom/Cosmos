@@ -1,4 +1,4 @@
--- Cosmos UI v0.4.1
+-- Cosmos UI v0.5.0
 -- Potassium-first example. Dashboard opens by default.
 
 local Cosmos = loadstring(game:HttpGet(
@@ -230,7 +230,7 @@ Actions:CreateProgressBar({
 
 local environment = Window:GetEnvironment()
 Window:Notify({
-    Title = "Cosmos 0.4.1",
+    Title = "Cosmos 0.5.0",
     Content = "Executor: " .. tostring(environment.Executor),
     Icon = "sparkles",
     Duration = 4,
