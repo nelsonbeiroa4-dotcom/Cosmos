@@ -1,11 +1,11 @@
 --[[
-    COSMOS UI v0.4.1
+    COSMOS UI v0.5.0
     Potassium single-entry loader for the modular source tree.
     Internal imports use __cosmosRequire, not Roblox's native require(ModuleScript).
 ]]
 
 local BASE_URL = "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/src/"
-local VERSION = "0.4.1"
+local VERSION = "0.5.0"
 
 local MODULE_PATHS = {
     ["Cosmos"] = "Cosmos.lua",
