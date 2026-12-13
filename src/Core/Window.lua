@@ -137,6 +137,9 @@ function Window:_Build()
         ZIndex = 10,
     }, self.Root)
 
+    self.Topbar:SetAttribute("CosmosGlass", true)
+    self.Topbar:SetAttribute("CosmosBaseTransparency", 0.18)
+
     Util.Gradient(
         self.Topbar,
         Color3.fromRGB(34, 39, 55),
@@ -447,6 +450,8 @@ function Window:_BuildSidebar()
         ZIndex = 8,
     }, self.Root)
 
+    self.Sidebar:SetAttribute("CosmosGlass", true)
+    self.Sidebar:SetAttribute("CosmosBaseTransparency", 0.18)
     Util.Stroke(self.Sidebar, self.Context.Theme:Get("Border"), 0.88)
 
     Util.Label(self.Sidebar, "SELECT TAB", 9,
@@ -470,6 +475,9 @@ function Window:_BuildContent()
         ClipsDescendants = true,
         ZIndex = 7,
     }, self.Root)
+
+    self.Content:SetAttribute("CosmosGlass", true)
+    self.Content:SetAttribute("CosmosBaseTransparency", 0.34)
 
     Util.Gradient(
         self.Content,
@@ -531,6 +539,8 @@ function Window:_BuildFooter()
     }, self.Sidebar)
 
     Util.Corner(self.Footer, 9)
+    self.Footer:SetAttribute("CosmosGlass", true)
+    self.Footer:SetAttribute("CosmosBaseTransparency", 0.18)
     Util.Stroke(self.Footer, self.Context.Theme:Get("Border"), 0.5)
 
     local players = Util.Service("Players")
@@ -835,7 +845,12 @@ function Window:LoadConfiguration()
     if theme then self:SetTheme(theme) end
 
     local blur = self.Store:Get("blur")
-    if blur then self:SetBlur(true, blur) end
+    if blur ~= nil then self:SetBlur(true, tonumber(blur) or 0) end
+
+    local toggleKey = self.Store:Get("toggleKey")
+    if type(toggleKey) == "string" and Enum.KeyCode[toggleKey] then
+        self:SetToggleKey(Enum.KeyCode[toggleKey])
+    end
 
     return true
 end
@@ -878,10 +893,16 @@ function Window:Destroy()
     Util.Destroy(self.Gui)
     Util.Destroy(self.Shadow)
 
+    local key = tostring(self.Config.Id or self.Config.Title or "Cosmos")
+
     local shared = Util.GetEnvironment().Shared
     if shared and type(shared.__COSMOS_WINDOWS) == "table" then
-        local key = tostring(self.Config.Id or self.Config.Title or "Cosmos")
         if shared.__COSMOS_WINDOWS[key] == self then shared.__COSMOS_WINDOWS[key] = nil end
+    end
+
+    if self.Library and type(self.Library._Windows) == "table"
+        and self.Library._Windows[key] == self then
+        self.Library._Windows[key] = nil
     end
 
     if type(self.Config.OnDestroy) == "function" then
