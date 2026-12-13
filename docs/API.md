@@ -8,7 +8,7 @@ local Cosmos = loadstring(game:HttpGet("RAW_URL"))()
 local Window = Cosmos:CreateWindow({
     Title = "COSMOS",
     Subtitle = "MY SCRIPT",
-    Size = UDim2.fromOffset(760, 620),
+    Size = UDim2.fromOffset(740, 620),
     ToggleKey = Enum.KeyCode.RightControl,
 })
 ~~~
