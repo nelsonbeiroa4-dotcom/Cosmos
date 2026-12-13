@@ -130,6 +130,10 @@ function WindowMethods:_Connect(signal, fn)
     return connection
 end
 
+function WindowMethods:_Call(callback, ...)
+    return call(callback, ...)
+end
+
 function WindowMethods:_Tween(object, properties, duration)
     if self.Destroyed or not object then return end
     local ok, tween = pcall(function()
@@ -179,6 +183,7 @@ function WindowMethods:_Build()
 
     local top = make("Frame", {
         Name = "Topbar",
+        Active = true,
         Size = UDim2.new(1, 0, 0, 58),
         BackgroundColor3 = Color3.fromRGB(11, 15, 23),
         BorderSizePixel = 0,
@@ -804,6 +809,7 @@ function SectionMethods:CreateToggle(configuration)
     self:_Text(card, config)
 
     local track = make("Frame", {
+        Active = true,
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -14, 0.5, 0),
         Size = UDim2.fromOffset(42, 23),
@@ -812,6 +818,7 @@ function SectionMethods:CreateToggle(configuration)
     }, card)
     addCorner(track, 12)
     local knob = make("Frame", {
+        Active = true,
         Position = UDim2.fromOffset(3, 3),
         Size = UDim2.fromOffset(17, 17),
         BackgroundColor3 = C.muted,
@@ -867,6 +874,7 @@ function SectionMethods:CreateSlider(configuration)
         TextXAlignment = Enum.TextXAlignment.Right,
     })
     local bar = make("Frame", {
+        Active = true,
         Position = UDim2.fromOffset(13, 58),
         Size = UDim2.new(1, -26, 0, 5),
         BackgroundColor3 = C.border,
