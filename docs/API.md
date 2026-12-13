@@ -1,4 +1,4 @@
-# Cosmos API — 0.2.0
+# Cosmos API — 0.3.0
 
 ## Load and create a window
 
@@ -8,12 +8,12 @@ local Cosmos = loadstring(game:HttpGet("RAW_URL"))()
 local Window = Cosmos:CreateWindow({
     Title = "COSMOS",
     Subtitle = "MY SCRIPT",
-    Size = UDim2.fromOffset(940, 630),
+    Size = UDim2.fromOffset(760, 620),
     ToggleKey = Enum.KeyCode.RightControl,
 })
 ~~~
 
-CreateWindow returns a Window. The library also supports the callable form Cosmos({...}). When Size is omitted, Cosmos calculates a desktop-friendly size from the current camera viewport.
+CreateWindow returns a Window. The library also supports the callable form Cosmos({...}). When Size is omitted, Cosmos uses compact reference-matched proportions, clamped to the current camera viewport.
 
 ## Window configuration
 
