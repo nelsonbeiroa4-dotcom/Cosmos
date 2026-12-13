@@ -866,6 +866,7 @@ function Window:Destroy()
     if self.Store then self.Store:Destroy() end
 
     self.Context.Blur:Destroy()
+    self.Context.Assets:Destroy()
     self.Context.Motion:Destroy()
     self.Context.Theme:Destroy()
     self.Context.Glass:Destroy()
