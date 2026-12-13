@@ -177,9 +177,14 @@ end
 
 function MultiDropdown:GetValue()
     local result = {}
-    for value, selected in pairs(self.SelectedValues) do
-        if selected then table.insert(result, value) end
+
+    for _, option in ipairs(self.Options) do
+        local value = self:_Option(option)
+        if self.SelectedValues[value] then
+            table.insert(result, value)
+        end
     end
+
     return result
 end
 
