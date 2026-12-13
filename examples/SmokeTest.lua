@@ -22,7 +22,7 @@ end
 local window = Cosmos:CreateWindow({
     Title = "COSMOS POTASSIUM TEST",
     Subtitle = "RUNTIME SMOKE TEST",
-    Size = UDim2.fromOffset(760, 620),
+    Size = UDim2.fromOffset(740, 620),
     HeaderActions = {
         {Name = "Smoke test", Icon = "✓", Width = 120},
     },
