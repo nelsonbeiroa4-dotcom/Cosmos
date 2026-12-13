@@ -157,6 +157,16 @@ function Window:_Build()
         ZIndex = 11,
     }, self.Topbar)
 
+    self.DragArea = Util.Create("Frame", {
+        Name = "DragArea",
+        Position = UDim2.fromOffset(190, 0),
+        Size = UDim2.new(1, -300, 1, 0),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        Active = true,
+        ZIndex = 11,
+    }, self.Topbar)
+
     self:_BuildBrand()
     self:_BuildHeaderActions()
     self:_BuildWindowButtons()
@@ -432,7 +442,7 @@ function Window:_BuildSidebar()
         Position = UDim2.fromOffset(0, self.Context.Theme.Metrics.HeaderHeight),
         Size = UDim2.new(0, width, 1, -self.Context.Theme.Metrics.HeaderHeight),
         BackgroundColor3 = self.Context.Theme:Get("Sidebar"),
-        BackgroundTransparency = 0.1,
+        BackgroundTransparency = 0.18,
         BorderSizePixel = 0,
         ZIndex = 8,
     }, self.Root)
@@ -455,7 +465,7 @@ function Window:_BuildContent()
         Position = UDim2.fromOffset(self.SidebarWidth, self.Context.Theme.Metrics.HeaderHeight),
         Size = UDim2.new(1, -self.SidebarWidth, 1, -self.Context.Theme.Metrics.HeaderHeight),
         BackgroundColor3 = self.Context.Theme:Get("BackgroundSoft"),
-        BackgroundTransparency = 0.22,
+        BackgroundTransparency = 0.34,
         BorderSizePixel = 0,
         ClipsDescendants = true,
         ZIndex = 7,
@@ -576,15 +586,11 @@ function Window:_BindWindow()
     local startPosition = nil
     local root = self.Root
 
-    self:_Connect(self.Topbar.InputBegan, function(input)
+    self:_Connect(self.DragArea.InputBegan, function(input)
         if not Util.IsPrimaryInput(input) then return end
-
-        local mouseX = input.Position.X - self.Topbar.AbsolutePosition.X
-        if mouseX > 185 then
-            dragging = true
-            dragStart = input.Position
-            startPosition = root.Position
-        end
+        dragging = true
+        dragStart = input.Position
+        startPosition = root.Position
     end, "TopbarDrag")
 
     self:_Connect(inputService.InputChanged, function(input)
@@ -610,10 +616,7 @@ function Window:_BindWindow()
     self:_Connect(inputService.InputBegan, function(input, processed)
         if processed or self.Destroyed then return end
         if inputService:GetFocusedTextBox() then return end
-        if input.KeyCode == self.ToggleKey then self:Toggle() end
-        if input.KeyCode == Enum.KeyCode.LeftControl and self.SearchShortcut then
-            self.Search:Open()
-        end
+        -- Window and search hotkeys are handled by the centralized Hotkeys manager.
     end, "WindowToggleKey")
 
     self:_Connect(self.Root:GetPropertyChangedSignal("AbsoluteSize"), function()
