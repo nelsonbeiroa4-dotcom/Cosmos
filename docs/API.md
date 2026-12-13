@@ -1,10 +1,10 @@
-# Cosmos UI API 0.4.1
+# Cosmos UI API 0.5.0
 
 ## Load
 
 ~~~lua
 local Cosmos = loadstring(game:HttpGet(
-    "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/dist/Cosmos.lua?v=0.4.1"
+    "https://raw.githubusercontent.com/nelsonbeiroa4-dotcom/Cosmos/main/dist/Cosmos.lua?v=0.5.0"
 ))()
 ~~~
 
