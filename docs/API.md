@@ -71,7 +71,7 @@ Dashboard = {
 }
 ~~~
 
-When profile fields are omitted, Cosmos uses the local player's display name, username and Roblox avatar thumbnail. When the game fields are omitted, the current place ID is shown.
+When profile fields are omitted, Cosmos uses the local player's display name, username and Roblox avatar thumbnail. When GameIcon is omitted, the Dashboard requests the current experience's Roblox game thumbnail. When the game description is omitted, the current place ID is shown.
 
 ### Community cards
 
