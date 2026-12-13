@@ -100,6 +100,8 @@ Interface:CreateButton({
     end,
 })
 
+Main:Select()
+
 Window:Notify({
     Title = "Cosmos loaded",
     Content = "The example interface was created successfully.",
