@@ -276,7 +276,6 @@ function Window:_BuildBrand()
 end
 
 function Window:_BuildHeaderActions()
-function Window:_BuildHeaderActions()
     local holder = Util.Create("Frame", {
         Name = "HeaderActions",
         Position = UDim2.fromOffset(202, 11),
